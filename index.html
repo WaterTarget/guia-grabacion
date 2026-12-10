@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Guía de Grabación en Campo</title>
+<style>
+/* ===== FUENTES ===== */
+/* Rubik — archivos aparte (SIL OFL), sin base64 */
+@font-face { font-family:'Rubik'; font-style:normal; font-weight:400; font-display:swap; src:url('assets/rubik-regular.ttf') format('truetype'); }
+@font-face { font-family:'Rubik'; font-style:normal; font-weight:500; font-display:swap; src:url('assets/rubik-medium.ttf') format('truetype'); }
+@font-face { font-family:'Rubik'; font-style:normal; font-weight:700; font-display:swap; src:url('assets/rubik-bold.ttf') format('truetype'); }
+@font-face { font-family:'Rubik'; font-style:italic; font-weight:800; font-display:swap; src:url('assets/rubik-extrabolditalic.ttf') format('truetype'); }
+
+
+/* ===== Tokens neutros (no son la identidad de ninguna marca) ===== */
+:root{
+  --azul:#1F3A5F;          /* azul oscuro */
+  --azul-profundo:#14253D;
+  --acento:#14B8A6;        /* teal, color de acento */
+  --acento-claro:#2DD4BF;
+  --blanco:#FFFFFF;
+  --agua:#EDF2F7;          /* fondo claro neutro */
+  --gris:#CBD5E1;
+  --tinta:#1E293B;
+  --fondo:#0F172A;
+  --verde:#1FA34C;
+  --rojo:#E03E3E;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Rubik',Arial,sans-serif;
+  background:var(--fondo);
+  color:var(--tinta);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+
+/* ===== Escenario 16:9 ===== */
+.stage{
+  position:relative;
+  width:min(100vw, calc(100vh * 16 / 9));
+  height:min(100vh, calc(100vw * 9 / 16));
+  background:var(--blanco);
+  overflow:hidden;
+  container-type:inline-size;
+  box-shadow:0 0 60px rgba(0,0,0,.5);
+}
+
+/* ===== Diapositivas (fondo neutro, sin huecos) ===== */
+.slide{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  padding:3.2cqw 4cqw 2.8cqw;
+  background:
+    radial-gradient(72cqw 46cqh at 84% 12%, rgba(31,58,95,.10), transparent 62%),
+    radial-gradient(56cqw 40cqh at 8% 92%, rgba(20,184,166,.09), transparent 60%),
+    linear-gradient(158deg, #ffffff 0%, #f6f8fb 48%, #EDF2F7 100%);
+  opacity:0;
+  visibility:hidden;
+  transform:translateX(48px);
+  transition:opacity .5s ease, transform .5s ease, visibility .5s;
+}
+.slide.active{opacity:1;visibility:visible;transform:none}
+
+.slide-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:1.8cqw;
+  flex:0 0 auto;
+}
+.fase-pill{
+  background:var(--azul);
+  color:var(--blanco);
+  font-size:1.6cqw;
+  font-weight:600;
+  letter-spacing:.04em;
+  padding:.5cqw 1.7cqw;
+  border-radius:99px;
+  white-space:nowrap;
+}
+.step{font-size:1.6cqw;color:var(--acento);font-weight:800;white-space:nowrap}
+
+.slide-body{
+  flex:1 1 auto;
+  display:flex;
+  gap:3cqw;
+  align-items:stretch;
+  min-height:0;
+}
+
+/* Ilustración ~60% ancho, casi todo el alto */
+.slide-il{
+  flex:1.5;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  order:2;
+}
+.slide-il svg{width:100%;height:100%;display:block}
+
+/* Texto ~40% ancho */
+.slide-text{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  order:1;
+}
+.titulo{
+  font-size:3.1cqw;
+  font-weight:800;
+  color:var(--azul);
+  line-height:1.08;
+  margin-bottom:1.4cqw;
+  letter-spacing:-.01em;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.8cqw;
+  margin-bottom:1.3cqw;
+}
+.chip{
+  background:var(--acento);
+  color:var(--blanco);
+  font-size:1.5cqw;
+  font-weight:800;
+  letter-spacing:.03em;
+  padding:.45cqw 1.4cqw;
+  border-radius:99px;
+  box-shadow:0 .3cqw .8cqw rgba(20,184,166,.28);
+}
+.contenido{font-size:2.0cqw;line-height:1.42;color:var(--tinta);font-weight:400}
+.contenido p{margin-bottom:1cqw}
+.contenido ul{list-style:none;padding:0;margin:0}
+.contenido li{
+  position:relative;
+  padding-left:2.2cqw;
+  margin-bottom:1.1cqw;
+}
+.contenido li::before{
+  content:'';
+  position:absolute;
+  left:0;top:.55cqw;
+  width:1cqw;height:1cqw;
+  border-radius:50%;
+  background:var(--acento);
+}
+.contenido b,.contenido strong{color:var(--azul)}
+
+/* ===== Entradas animadas ===== */
+.slide.active .slide-text{animation:ent-text .55s ease both}
+.slide.active .slide-il{animation:ent-il .6s ease both}
+@keyframes ent-text{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}
+@keyframes ent-il{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+/* ===== Portada ===== */
+.portada-text{justify-content:center}
+.portada-text .logo{height:6.4cqw;width:auto;margin-bottom:1.8cqw;align-self:flex-start}
+.portada-titulo{font-size:4.2cqw;font-weight:800;color:var(--azul);line-height:1.03;letter-spacing:-.015em}
+.portada-titulo em{color:var(--acento);font-style:normal}
+.portada-sub{font-size:2.0cqw;color:var(--tinta);margin-top:1.3cqw;font-weight:500}
+.portada-marca{
+  display:inline-block;
+  margin-top:1.6cqw;
+  align-self:flex-start;
+  background:var(--azul);
+  color:var(--blanco);
+  font-size:1.5cqw;
+  font-weight:700;
+  letter-spacing:.14em;
+  padding:.55cqw 1.6cqw;
+  border-radius:99px;
+}
+
+/* ===== Checklist ===== */
+.checklist{display:flex;flex-direction:column;gap:.9cqw}
+.check-item{
+  display:flex;
+  gap:1cqw;
+  align-items:flex-start;
+  background:var(--agua);
+  border:2px solid transparent;
+  border-radius:1cqw;
+  padding:.9cqw 1.2cqw;
+  cursor:pointer;
+  font-size:1.55cqw;
+  line-height:1.3;
+  color:var(--tinta);
+  transition:opacity .2s, border-color .2s;
+}
+.check-item:hover{border-color:var(--azul)}
+.check-item input{
+  flex:0 0 auto;
+  width:1.6cqw;height:1.6cqw;
+  margin-top:.22cqw;
+  accent-color:var(--azul);
+  cursor:pointer;
+}
+.check-item.done{opacity:.55}
+.check-item.done .txt{text-decoration:line-through}
+.check-item .txt{flex:1}
+
+/* ===== Selector de marca ===== */
+#selector{
+  position:absolute;
+  inset:0;
+  z-index:70;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  gap:3cqw;
+  padding:5cqw 7cqw;
+  background:
+    radial-gradient(80cqw 60cqh at 80% 0%, rgba(20,184,166,.10), transparent 60%),
+    radial-gradient(60cqw 50cqh at 0% 100%, rgba(31,58,95,.12), transparent 60%),
+    linear-gradient(160deg, #ffffff 0%, #f6f8fb 55%, #EDF2F7 100%);
+}
+#selector.open{display:flex}
+.selector-titulo{
+  font-size:4.4cqw;
+  font-weight:800;
+  color:var(--azul);
+  line-height:1.05;
+  letter-spacing:-.015em;
+}
+.selector-titulo em{color:var(--acento);font-style:normal}
+.selector-sub{font-size:1.9cqw;color:var(--tinta);margin-top:.8cqw;font-weight:500}
+.selector-cards{
+  display:flex;
+  gap:2.5cqw;
+  align-items:stretch;
+}
+.selector-card{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1.6cqw;
+  background:var(--blanco);
+  border:2px solid var(--gris);
+  border-radius:1.6cqw;
+  padding:2.2cqw 1.8cqw;
+  cursor:pointer;
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  box-shadow:0 .6cqw 1.8cqw rgba(15,23,42,.08);
+}
+.selector-card:hover{
+  transform:translateY(-.5cqw);
+  border-color:var(--acento);
+  box-shadow:0 1.2cqw 3cqw rgba(15,23,42,.16);
+}
+.selector-card img{height:7cqw;width:auto;max-width:92%;object-fit:contain}
+.selector-card .marca-nombre{
+  font-size:2.1cqw;
+  font-weight:800;
+  color:var(--azul);
+  text-align:center;
+  line-height:1.1;
+}
+.selector-card .marca-tipo{
+  font-size:1.5cqw;
+  color:var(--tinta);
+  text-align:center;
+  font-weight:500;
+  opacity:.85;
+}
+
+/* ===== Barra de navegación ===== */
+.ui{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 16px;
+  background:rgba(15,23,42,.9);
+  color:var(--blanco);
+  backdrop-filter:blur(6px);
+}
+.ui button{
+  font-family:inherit;
+  border:none;
+  cursor:pointer;
+  border-radius:10px;
+  padding:9px 16px;
+  font-size:15px;
+  font-weight:600;
+  color:var(--blanco);
+  background:var(--azul);
+}
+.ui button:disabled{opacity:.35;cursor:default}
+.ui button.btn-menu{background:rgba(255,255,255,.14)}
+.progress{
+  flex:1;
+  height:7px;
+  background:rgba(255,255,255,.18);
+  border-radius:4px;
+  overflow:hidden;
+}
+.progress>i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--acento),var(--acento-claro));
+  transition:width .4s ease;
+}
+.counter{font-size:14px;font-weight:700;color:var(--acento);white-space:nowrap}
+
+/* ===== Índice (menú) ===== */
+.menu{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:rgba(15,23,42,.97);
+  display:none;
+  flex-direction:column;
+  padding:28px 20px;
+  overflow:auto;
+}
+.menu.open{display:flex}
+.menu h2{color:var(--blanco);font-size:22px;margin-bottom:16px}
+.menu .grupo{color:var(--acento);font-size:13px;font-weight:700;letter-spacing:.1em;margin:14px 0 6px}
+.menu button{
+  font-family:inherit;
+  text-align:left;
+  border:none;
+  cursor:pointer;
+  background:rgba(255,255,255,.08);
+  color:var(--blanco);
+  font-size:16px;
+  padding:12px 14px;
+  border-radius:10px;
+  margin-bottom:4px;
+  width:100%;
+}
+.menu button:hover{background:var(--azul)}
+.menu .cerrar{align-self:flex-start;background:rgba(255,255,255,.14);font-size:14px;width:auto}
+.menu .marca-actual{
+  background:rgba(20,184,166,.18);
+  border:1px solid var(--acento);
+  color:var(--acento-claro);
+  font-weight:700;
+  text-align:center;
+  margin-bottom:6px;
+}
+
+/* ===== Modo video ===== */
+body.video-mode .ui{display:none}
+body.video-mode .menu{display:none}
+body.video-mode #selector{display:none}
+
+/* ===== Celular vertical ===== */
+@media (orientation:portrait){
+  body{display:block;overflow:auto;background:var(--blanco)}
+  .stage{
+    position:static;
+    width:100%;
+    height:auto;
+    min-height:100vh;
+    container-type:normal;
+    box-shadow:none;
+  }
+  .slide{
+    position:relative;
+    inset:auto;
+    min-height:100vh;
+    padding:5vh 6vw 14vh;
+    opacity:0;visibility:hidden;transform:none;transition:none;
+    display:none;
+  }
+  .slide.active{display:flex;opacity:1;visibility:visible}
+  .slide-head{margin-bottom:3vh}
+  .fase-pill{font-size:3.6vw;padding:1.1vw 3.6vw}
+  .step{font-size:3.8vw}
+  .slide-body{flex-direction:column;gap:2.6vh}
+  .slide-il{flex:0 0 auto;width:100%;aspect-ratio:5/4;order:1;margin-top:0}
+  .slide-il svg{width:100%;height:100%}
+  .slide-text{flex:0 0 auto;justify-content:flex-start;order:2}
+  .titulo{font-size:8vw;margin-bottom:1.8vh}
+  .chips{gap:1.6vw;margin-bottom:1.6vh}
+  .chip{font-size:3.8vw;padding:1vw 3vw}
+  .contenido{font-size:4.5vw}
+  .contenido li{padding-left:6vw;margin-bottom:1.8vh}
+  .contenido li::before{top:.9vh;width:3vw;height:3vw}
+  .portada-text{justify-content:flex-start}
+  .portada-text .logo{height:11vw;margin-bottom:2.6vh}
+  .portada-titulo{font-size:10vw}
+  .portada-sub{font-size:4.8vw;margin-top:1.8vh}
+  .portada-marca{font-size:3.8vw;padding:1.4vw 4vw;margin-top:2.6vh}
+  .check-item{font-size:4.2vw;padding:2.4vw 3.2vw;border-radius:2.4vw}
+  .check-item input{width:5.5vw;height:5.5vw}
+  #selector{
+    position:relative;
+    inset:auto;
+    min-height:100vh;
+    gap:4vh;
+    padding:7vh 6vw;
+    justify-content:flex-start;
+  }
+  .selector-titulo{font-size:10vw}
+  .selector-sub{font-size:4.8vw;margin-top:1.6vh}
+  .selector-cards{flex-direction:column;gap:3vh}
+  .selector-card{gap:2vh;padding:4vh 4vw;border-radius:3vw}
+  .selector-card img{height:12vw}
+  .selector-card .marca-nombre{font-size:6.5vw}
+  .selector-card .marca-tipo{font-size:4.2vw}
+  .ui{padding:8px 10px;gap:8px}
+  .ui button{padding:10px 12px;font-size:14px}
+  .counter{font-size:12px}
+}
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div id="selector">
+      <div>
+        <h1 class="selector-titulo">¿Con qué <em>marca</em> vas a trabajar?</h1>
+        <div class="selector-sub">Elige la marca y sigue su guía de grabación: antes y después de la instalación.</div>
+      </div>
+      <div class="selector-cards" id="selectorCards"></div>
+    </div>
+  </div>
+
+  <div class="ui" id="ui">
+    <button class="btn-menu" id="btnMenu" aria-label="Índice">☰ Índice</button>
+    <button class="btn-prev" id="btnPrev" aria-label="Anterior">‹ Anterior</button>
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <button class="btn-next" id="btnNext" aria-label="Siguiente">Siguiente ›</button>
+  </div>
+
+  <div class="menu" id="menu">
+    <button class="cerrar" id="btnCerrar">✕ Cerrar</button>
+    <h2>Índice</h2>
+    <div class="grupo">EQUIPO</div>
+    <div id="menuMarcas"></div>
+    <div id="menuLista"></div>
+  </div>
+
+<script src="assets/escenas.js"></script>
+<script>
+(function(){
+  "use strict";
+  var LOGO_AG = "assets/logo-agranel.png";
+  var LOGO_WT = "assets/logo-watertarget.png";
+  var LOGO_ICE = "assets/logo-icesupply.png";
+  var VIDEO = (new URLSearchParams(window.location.search)).get("video") === "1";
+  var TRANSITION = 500;
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  var DUR = {s01:7,s02:8,s03:6,s04:6,s05:6,s06:6,s07:6,s08:8,s09:7,s10:7,s11:7,s12:7,s13:7,s14:7,s15:7,s16:8,s17:7,s18:7,s19:7,s20:8,s21:8,s22:9,s23:9,s24:9,s25:7};
+
+  /* ---------- Texto compartido (heredado de v1/v2, con los 3 cambios pedidos) ---------- */
+  var COMUN = {
+    s02: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"0 · Reglas de Oro",
+      body:"<ul><li>Limpia el lente trasero.</li><li>Graba siempre en <b>VERTICAL</b>.</li><li>Toca la pantalla para enfocar.</li><li>Dos manos y codos pegados.</li><li>Ordena el cuadro.</li></ul>"},
+    s03: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"Regla 1 · Limpia el lente",
+      body:"<p>Limpia el lente trasero con un trapo o con tu camisa antes de grabar.</p>"},
+    s04: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"Regla 2 · Graba en VERTICAL",
+      body:"<p>Graba siempre en vertical. Nunca gires el celular a mitad del video.</p>"},
+    s05: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"Regla 3 · Enfoca y cuida la luz",
+      body:"<p>Toca el equipo en la pantalla para enfocar. La luz debe dar de frente al objeto; nada de sol o ventana brillante detrás.</p>"},
+    s06: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"Regla 4 · Codos pegados, camina lento",
+      body:"<p>Sostén el celular con dos manos y los codos pegados a las costillas. Camina lento, «como si llevaras un vaso de agua lleno».</p>"},
+    s07: {fase:"0 · Reglas de Oro", grupo:"Reglas de Oro",
+      titulo:"Regla 5 · Ordena el cuadro",
+      body:"<p>Sin cajas, herramientas, basura ni mochilas en la toma.</p>"},
+    s08: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES",
+      titulo:"FASE 1 · ANTES de instalar",
+      body:"<p>Muestra el lugar <b>vacío</b>. Recuerda dónde te paraste: al final repetirás las mismas tomas.</p>"},
+    s09: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["2 ÁNGULOS"],
+      titulo:"Afuera · 2 fotos abiertas",
+      body:"<p>2 ángulos: esquina izquierda y esquina derecha. Todo el lugar, la calle y el entorno. Centradas, derechas, enfocadas.</p>"},
+    s10: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["2 ÁNGULOS"],
+      titulo:"Afuera · 2 fotos cerradas",
+      body:"<p>Mismos ángulos, más cerca: a la entrada o donde irá el equipo.</p>"},
+    s11: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["10 PASOS","2 s quieto"],
+      titulo:"Afuera · 2 videos caminando",
+      body:"<p>2 s quieto, 10 pasos lentos hacia adelante, 2 s quieto. Sin movimientos bruscos.</p>"},
+    s12: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["2 ÁNGULOS"],
+      titulo:"Adentro · 2 fotos abiertas",
+      body:"<p>2 ángulos. Si es un espacio chico, las 2 esquinas que mejor muestren la pared o el hueco.</p>"},
+    s13: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["AGUA + LUZ"],
+      titulo:"Adentro · 2 fotos cerradas",
+      body:"<p>Conexiones de agua y luz, pared o piso listos.</p>"},
+    s14: {fase:"Fase 1 · ANTES", grupo:"Fase 1 · ANTES", chips:["10 PASOS"],
+      titulo:"Adentro · 2 videos caminando",
+      body:"<p>10 pasos lentos (o los que quepan).</p>"},
+    s15: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS",
+      titulo:"FASE 2 · DESPUÉS",
+      body:"<p>Equipo limpio, encendido y listo.</p>"},
+    s16: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS",
+      titulo:"Repite Antes / Después",
+      body:"<p>Desde los mismos 2 ángulos exactos. Afuera: 2 abiertas + 2 cerradas + 2 videos caminando. Adentro: igual.</p>"},
+    s20: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["12–15 s","2 s quieto"],
+      titulo:"Video 360°",
+      body:"<p>Párate en el centro, celular a la altura del pecho. Empieza en el equipo, espera 2 s y gira lento una vuelta completa hasta volver al equipo. Mínimo 12–15 s la vuelta (si no marea).</p>"},
+    s21: {fase:"Fase 3 · Entrevista", grupo:"Fase 3 · Entrevista", chips:["1.5 PASOS"],
+      titulo:"FASE 3 · Entrevista al cliente",
+      body:"<p>Lugar tranquilo. La persona junto al equipo, encuadre del pecho hacia arriba; tú a 1.5 pasos. Que conteste natural, repitiendo la pregunta en su respuesta. 2 s de pausa entre respuestas.</p>"},
+    s22: {fase:"Fase 3 · Entrevista", grupo:"Fase 3 · Entrevista", chips:["5 PREGUNTAS"],
+      titulo:"Las 5 preguntas (1 de 2)",
+      body:"<ul><li>¿Cuál es tu nombre, en qué ciudad estamos y qué equipo acabamos de instalar?</li><li>¿Qué te animó a invertir en este equipo y por qué elegiste trabajar con nosotros?</li><li>¿Cómo fue tu experiencia desde que pediste información hasta la entrega e instalación el día de hoy?</li></ul>"},
+    s23: {fase:"Fase 3 · Entrevista", grupo:"Fase 3 · Entrevista", chips:["5 PREGUNTAS"],
+      titulo:"Las 5 preguntas (2 de 2)",
+      body:"<ul><li>¿Qué te pareció el equipo ya viéndolo instalado y funcionando en persona?</li><li>¿Qué le dirías a alguien que está pensando en poner un equipo similar pero todavía tiene dudas?</li></ul>"},
+    s25: {fase:"Entrega", grupo:"Entrega",
+      titulo:"Entrega",
+      body:"<p>Manda fotos y videos como <b>«Documento»</b> por WhatsApp, o súbelos a la carpeta de Drive asignada. Como foto o video normal de WhatsApp pierden calidad.</p>"}
+  };
+
+  var MARCAS = {
+    agranel: {
+      nombre: "A Granel 24-7",
+      tipo: "Máquina vending",
+      logo: LOGO_AG,
+      escenas: window.AG_ESCENAS,
+      cerca: {chips:["CERCA"], titulo:"Tomas de cerca",
+        body:"<p>Tomas más cerca de la pantalla, los botones, el monedero o lector de tarjeta y los vinilos del frente.</p>"},
+      funcionando: [
+        {chips:["2 m","10–15 s"], titulo:"Despachando · Plano medio a 2 m",
+         body:"<p>Máquina completa + persona o mano operándola. De 10 a 15 segundos.</p>"},
+        {chips:["40–50 cm","10 s"], titulo:"Despachando · Plano cerrado a 40–50 cm",
+         body:"<p>El producto cayendo o saliendo. 10 segundos sin moverte.</p>"}
+      ],
+      checklist: [
+        "ANTES Afuera: 4 fotos + 2 videos de 10 pasos.",
+        "ANTES Adentro: 4 fotos + 2 videos.",
+        "DESPUÉS Afuera: 4 + 2, mismos ángulos.",
+        "DESPUÉS Adentro: 4 + 2, con tomas de cerca (pantalla, botones, monedero, vinilos).",
+        "Despachando: 1 video a 2 m + 1 a 40–50 cm.",
+        "1 video 360° lento.",
+        "Testimonio con las 5 preguntas; revisa el audio."
+      ],
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","s17","s18","s19","s20","s21","s22","s23","s24","s25"]
+    },
+    watertarget: {
+      nombre: "Water Target",
+      tipo: "Sistema de purificación de agua",
+      logo: LOGO_WT,
+      escenas: window.WT_ESCENAS,
+      cerca: {chips:["CERCA"], titulo:"Tomas de cerca",
+        body:"<p>Tomas más cerca de los tanques, los filtros, el equipo de ósmosis, los manómetros, las tuberías y el tablero.</p>"},
+      funcionando: null,
+      checklist: [
+        "ANTES Afuera: 4 fotos + 2 videos de 10 pasos.",
+        "ANTES Adentro: 4 fotos + 2 videos.",
+        "DESPUÉS Afuera: 4 + 2, mismos ángulos.",
+        "DESPUÉS Adentro: 4 + 2, con tomas de cerca (tanques, filtros, ósmosis, manómetros, tuberías, tablero).",
+        "1 video 360° lento.",
+        "Testimonio con las 5 preguntas; revisa el audio."
+      ],
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","s17","s20","s21","s22","s23","s24","s25"]
+    },
+    icesupply: {
+      nombre: "Ice Supply",
+      tipo: "Fabricadora de hielo",
+      logo: LOGO_ICE,
+      escenas: window.ICE_ESCENAS,
+      cerca: {chips:["CERCA"], titulo:"Tomas de cerca",
+        body:"<p>Tomas más cerca del panel de control, la salida del hielo y el depósito.</p>"},
+      funcionando: [
+        {chips:["2 m","10–15 s"], titulo:"Primera cosecha · Plano medio a 2 m",
+         body:"<p>Equipo completo + persona o mano. De 10 a 15 segundos.</p>"},
+        {chips:["40–50 cm","10 s"], titulo:"Primera cosecha · Plano cerrado a 40–50 cm",
+         body:"<p>El hielo de la primera cosecha cayendo al depósito. 10 segundos sin moverte.</p>"}
+      ],
+      checklist: [
+        "ANTES Afuera: 4 fotos + 2 videos de 10 pasos.",
+        "ANTES Adentro: 4 fotos + 2 videos.",
+        "DESPUÉS Afuera: 4 + 2, mismos ángulos.",
+        "DESPUÉS Adentro: 4 + 2, con tomas de cerca (panel de control, salida del hielo, depósito).",
+        "Primera cosecha: 1 video a 2 m + 1 a 40–50 cm.",
+        "1 video 360° lento.",
+        "Testimonio con las 5 preguntas; revisa el audio."
+      ],
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","s17","s18","s19","s20","s21","s22","s23","s24","s25"]
+    }
+  };
+
+  var stage = document.getElementById("stage");
+  var fill = document.getElementById("progressFill");
+  var btnPrev = document.getElementById("btnPrev");
+  var btnNext = document.getElementById("btnNext");
+  var menu = document.getElementById("menu");
+  var menuLista = document.getElementById("menuLista");
+  var menuMarcas = document.getElementById("menuMarcas");
+  var selector = document.getElementById("selector");
+  var selectorCards = document.getElementById("selectorCards");
+  var cur = 0;
+  var initialized = false;
+  var marca = null;
+  var marcaId = null;
+  var SLIDES = [];
+
+  function chipsHtml(s){
+    if(!s.chips || !s.chips.length) return "";
+    return '<div class="chips">' + s.chips.map(function(c){return '<span class="chip">' + esc(c) + '</span>';}).join("") + '</div>';
+  }
+
+  function buildSlideList(m){
+    var list = [];
+    m.keys.forEach(function(k){
+      var s;
+      if(k === "s01"){ s = {il:k, fase:"Portada", grupo:"Portada", dur:DUR[k], kind:"portada"}; }
+      else if(k === "s24"){ s = {il:k, fase:"Checklist final", grupo:"Checklist final", dur:DUR[k], kind:"checklist",
+        titulo:"Checklist final"}; }
+      else if(k === "s17"){ s = {il:k, fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", dur:DUR[k],
+        titulo:m.cerca.titulo, body:m.cerca.body, chips:m.cerca.chips}; }
+      else if(k === "s18" || k === "s19"){
+        var f = m.funcionando[k === "s18" ? 0 : 1];
+        s = {il:k, fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", dur:DUR[k],
+          titulo:f.titulo, body:f.body, chips:f.chips};
+      }
+      else { s = {il:k, dur:DUR[k]}; for(var p in COMUN[k]){ s[p] = COMUN[k][p]; } }
+      list.push(s);
+    });
+    return list;
+  }
+
+  function selectMarca(id){
+    marca = MARCAS[id];
+    marcaId = id;
+    SLIDES = buildSlideList(marca);
+    selector.classList.remove("open");
+    stage.querySelectorAll(".slide").forEach(function(el){ el.remove(); });
+    buildSlides();
+    buildMenu();
+    goTo(0);
+    if(!VIDEO){ updateHistory(); }
+  }
+
+  function buildSelector(){
+    var ids = ["agranel","watertarget","icesupply"];
+    var html = "";
+    ids.forEach(function(id){
+      var m = MARCAS[id];
+      html += '<div class="selector-card" data-marca="' + id + '">' +
+              '<img alt="' + esc(m.nombre) + '" src="' + m.logo + '">' +
+              '<div class="marca-nombre">' + esc(m.nombre) + '</div>' +
+              '<div class="marca-tipo">' + esc(m.tipo) + '</div>' +
+              '</div>';
+    });
+    selectorCards.innerHTML = html;
+    Array.prototype.forEach.call(selectorCards.querySelectorAll(".selector-card"), function(c){
+      c.addEventListener("click", function(){ selectMarca(c.getAttribute("data-marca")); });
+    });
+  }
+
+  function buildSlides(){
+    SLIDES.forEach(function(s,i){
+      var el = document.createElement("section");
+      el.className = "slide" + (i===0 ? " active" : "");
+      var head = '<div class="slide-head"><span class="fase-pill">' + esc(s.fase) +
+                 '</span><span class="step">' + (i+1) + ' / ' + SLIDES.length + '</span></div>';
+      var body;
+      if(s.kind === "portada"){
+        body = '<div class="slide-text portada-text">' +
+               '<img class="logo" alt="' + esc(marca.nombre) + '" src="' + marca.logo + '">' +
+               '<h1 class="portada-titulo">Guía Rápida de<br><em>Grabación en Campo</em></h1>' +
+               '<div class="portada-sub">Para Técnicos de instalación</div>' +
+               '<div class="portada-marca">' + esc(marca.nombre.toUpperCase()) + '</div>' +
+               '</div><div class="slide-il" data-il="' + esc(s.il) + '"></div>';
+      } else if(s.kind === "checklist"){
+        body = '<div class="slide-text"><h2 class="titulo">' + esc(s.titulo) + '</h2>' +
+               '<div class="checklist" id="checklist-wrap"></div></div>' +
+               '<div class="slide-il" data-il="' + esc(s.il) + '"></div>';
+      } else {
+        body = '<div class="slide-text"><h2 class="titulo">' + esc(s.titulo) + '</h2>' +
+               chipsHtml(s) +
+               '<div class="contenido">' + s.body + '</div></div>' +
+               '<div class="slide-il" data-il="' + esc(s.il) + '"></div>';
+      }
+      el.innerHTML = head + '<div class="slide-body">' + body + '</div>';
+      var ilEl = el.querySelector("[data-il]");
+      if(ilEl && marca.escenas && marca.escenas[s.il]){ ilEl.innerHTML = marca.escenas[s.il]; }
+      stage.appendChild(el);
+    });
+    renderChecklist();
+  }
+
+  function loadSaved(){
+    try{ var j = localStorage.getItem("guia_checklist_" + marcaId); return j ? JSON.parse(j) : {}; }
+    catch(e){ return {}; }
+  }
+  function saveSaved(obj){
+    try{ localStorage.setItem("guia_checklist_" + marcaId, JSON.stringify(obj)); }catch(e){}
+  }
+  function renderChecklist(){
+    var wrap = document.getElementById("checklist-wrap");
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    var saved = loadSaved();
+    marca.checklist.forEach(function(item,k){
+      var label = document.createElement("label");
+      label.className = "check-item" + (saved[k] ? " done" : "");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!saved[k];
+      var span = document.createElement("span");
+      span.className = "txt";
+      span.textContent = item;
+      label.appendChild(cb);
+      label.appendChild(span);
+      (function(label,cb,k){
+        cb.addEventListener("change", function(){
+          saved[k] = cb.checked;
+          label.classList.toggle("done", cb.checked);
+          saveSaved(saved);
+        });
+      })(label,cb,k);
+      wrap.appendChild(label);
+    });
+  }
+
+  function buildMenu(){
+    var seen = {};
+    var html = "";
+    SLIDES.forEach(function(s,i){
+      if(!(s.grupo in seen)){
+        seen[s.grupo] = true;
+        html += '<div class="grupo">' + esc(s.grupo.toUpperCase()) + '</div>';
+      }
+      var label = s.kind === "portada" ? "Portada" : s.titulo;
+      html += '<button data-i="' + i + '">' + esc(label) + '</button>';
+    });
+    menuLista.innerHTML = html;
+    Array.prototype.forEach.call(menuLista.querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){ goTo(parseInt(b.getAttribute("data-i"),10)); closeMenu(); });
+    });
+    buildMenuMarcas();
+  }
+
+  function buildMenuMarcas(){
+    var ids = ["agranel","watertarget","icesupply"];
+    var html = "";
+    ids.forEach(function(id){
+      var m = MARCAS[id];
+      html += '<button data-marca="' + id + '"' + (m === marca ? ' class="marca-actual"' : '') + '>' +
+              esc(m.nombre) + (m === marca ? '  ✓' : '') + '</button>';
+    });
+    menuMarcas.innerHTML = html;
+    Array.prototype.forEach.call(menuMarcas.querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){ selectMarca(b.getAttribute("data-marca")); closeMenu(); });
+    });
+  }
+
+  function goTo(i){
+    i = Math.max(0, Math.min(SLIDES.length-1, i));
+    if(i === cur && initialized) return;
+    cur = i;
+    var slides = stage.querySelectorAll(".slide");
+    Array.prototype.forEach.call(slides, function(el,k){ el.classList.toggle("active", k === i); });
+    fill.style.width = (i / (SLIDES.length-1) * 100) + "%";
+    btnPrev.disabled = (i === 0);
+    btnNext.disabled = (i === SLIDES.length-1);
+    initialized = true;
+  }
+  function next(){ goTo(cur+1); }
+  function prev(){ goTo(cur-1); }
+  function openMenu(){ menu.classList.add("open"); }
+  function closeMenu(){ menu.classList.remove("open"); }
+  function updateHistory(){
+    try{ var url = window.location.pathname + "?marca=" + marcaId;
+      window.history.replaceState(null, "", url); }catch(e){}
+  }
+
+  btnPrev.addEventListener("click", prev);
+  btnNext.addEventListener("click", next);
+  document.getElementById("btnMenu").addEventListener("click", openMenu);
+  document.getElementById("btnCerrar").addEventListener("click", closeMenu);
+  menu.addEventListener("click", function(e){ if(e.target === menu) closeMenu(); });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight"){ next(); }
+    else if(e.key === "ArrowLeft"){ prev(); }
+    else if(e.key === "Home"){ goTo(0); }
+    else if(e.key === "End"){ goTo(SLIDES.length-1); }
+    else if(e.key === "Escape"){ closeMenu(); }
+  });
+
+  var tx = 0;
+  document.addEventListener("touchstart", function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener("touchend", function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    if(Math.abs(dx) > 50){ dx < 0 ? next() : prev(); }
+  }, {passive:true});
+
+  buildSelector();
+
+  /* Inicio: URL ?marca= salta el selector */
+  var urlMarca = (new URLSearchParams(window.location.search)).get("marca");
+  if(urlMarca && MARCAS[urlMarca]){
+    selectMarca(urlMarca);
+  } else {
+    selector.classList.add("open");
+  }
+
+  if(VIDEO){
+    document.body.classList.add("video-mode");
+    window.VIDEO_DONE = false;
+    var t = 500;
+    SLIDES.forEach(function(s,k){
+      var dur = (s.dur || 7) * 1000;
+      var at = t;
+      t += dur;
+      if(k < SLIDES.length - 1){
+        (function(k,at){
+          setTimeout(function(){ goTo(k+1); }, at + dur - TRANSITION);
+        })(k,at);
+      }
+    });
+    setTimeout(function(){ window.VIDEO_DONE = true; }, t + 500);
+  }
+})();
+</script>
+</body>
+</html>
