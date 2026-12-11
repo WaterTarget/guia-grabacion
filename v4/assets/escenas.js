@@ -1,14 +1,16 @@
-/* Escenas A Granel 24-7 — estilo isométrico 30° (corrida M)
+/* Escenas A Granel 24-7 — estilo isométrico 30° (corrida M2: escenas claras)
    Convención: proyección isométrica (eje x → (1, 0.5), eje y → (-1, 0.5), eje z hacia arriba).
-   Cada caja se dibuja con cara superior CLARA + 2 caras laterales con 2 tonos más oscuros + sombra proyectada.
-   Ayudantes que devuelven SVG reutilizable (las escenas los reutilizan via <g transform>). */
+   Cada caja: cara superior CLARA + 2 caras laterales (2 tonos) + sombra proyectada.
+   Regla M2: un objeto principal grande al centro; técnico ≥40% de la altura cuando aparece;
+   tomas de lugar = celular grande en primer plano con el lugar en su pantalla + contador "1"/"2".
+   Sin librerías ni URLs externas. Animación CSS suave en bucle. */
 window.AG_ESCENAS = (function(){
   "use strict";
 
-  var T_TOP = "#C4D8F2";   // cara superior clara (máquina)
-  var T_RGT = "#7E9CD4";   // cara lateral 1 (más clara de las dos)
-  var T_LFT = "#4E6FA0";   // cara lateral 2 (más oscura)
-  var AZUL = "#003179";    // azul de línea (heredado v2/v3)
+  var T_TOP = "#C4D8F2";
+  var T_RGT = "#7E9CD4";
+  var T_LFT = "#4E6FA0";
+  var AZUL = "#003179";
   var AZUL_V = "#003DA5";
   var TEAL = "#14B8A6";
   var TEAL_V = "#2DD4BF";
@@ -20,51 +22,40 @@ window.AG_ESCENAS = (function(){
   var WALL_E = "#DDE5F0";
   var BG = "#EDF2F7";
 
-  /* ---------- piso genérico (franja isométrica) ---------- */
+  function escena(extra){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' + extra + '</svg>'; }
   function piso(y){
     return '<rect width="800" height="450" fill="' + BG + '"/>' +
       '<polygon points="0,' + y + ' 800,' + y + ' 800,' + (y+110) + ' 0,' + (y+110) + '" fill="' + FLOOR_C + '"/>' +
       '<line x1="0" y1="' + y + '" x2="800" y2="' + y + '" stroke="' + FLOOR_E + '" stroke-width="3"/>';
   }
-
-  /* ---------- pared genérica de interiores (dos planos) ---------- */
   function pared(v){
     return '<polygon points="0,' + v + ' 800,' + v + ' 600,' + (v-230) + ' 0,' + (v-230) + '" fill="' + WALL_E + '"/>' +
       '<polygon points="0,0 800,0 800,' + v + ' 0,' + v + '" fill="' + WALL_C + '"/>' +
       '<line x1="0" y1="' + v + '" x2="800" y2="' + v + '" stroke="#C9D4E3" stroke-width="3"/>';
   }
 
-  /* ---------- máquina vending isométrica ---------- */
-  /* ox,oy = esquina superior frontal del cuerpo. La cara FRONTAL (pantalla+productos+monedero) es la cara DERECHA. */
   function maquina(ox, oy){
     var wx=160, wy=100, wz=246;
-    /* punto sobre la cara frontal: a (ancho 0..1), b (alto 0..1 desde arriba) */
     function F(a, b){ return Math.round(ox + a*wx) + ',' + Math.round(oy + a*wx*0.5 + b*wz); }
     var L = [ (ox-wy)+','+(oy+wy*0.5), ox+','+oy, ox+','+(oy+wz), (ox-wy)+','+(oy+wy*0.5+wz) ];
     var R = [ ox+','+oy, (ox+wx)+','+(oy+wx*0.5), (ox+wx)+','+(oy+wx*0.5+wz), ox+','+(oy+wz) ];
     var T = [ ox+','+oy, (ox+wx)+','+(oy+wx*0.5), (ox+wx-wy)+','+(oy+wx*0.5+wy*0.5), (ox-wy)+','+(oy+wy*0.5) ];
     var s = '';
-    s += '<polygon points="'+L.join(' ')+'" fill="'+T_LFT+'"/>';          // cara izq (más oscura)
-    s += '<polygon points="'+R.join(' ')+'" fill="'+T_RGT+'"/>';          // cara frontal
-    s += '<polygon points="'+T.join(' ')+'" fill="'+T_TOP+'"/>';          // cara superior
+    s += '<polygon points="'+L.join(' ')+'" fill="'+T_LFT+'"/>';
+    s += '<polygon points="'+R.join(' ')+'" fill="'+T_RGT+'"/>';
+    s += '<polygon points="'+T.join(' ')+'" fill="'+T_TOP+'"/>';
     s += '<polygon points="'+R.join(' ')+'" fill="none" stroke="'+AZUL+'" stroke-width="3"/>';
-    // pantalla frontal
     s += '<polygon points="'+[F(0.10,0.06),F(0.90,0.06),F(0.90,0.32),F(0.10,0.32)].join(' ')+'" fill="#0F172A"/>';
     s += '<polygon points="'+[F(0.14,0.09),F(0.86,0.09),F(0.86,0.28),F(0.14,0.28)].join(' ')+'" fill="#1E293B"/>';
-    // ventana de producto (vidrio con brillo)
     s += '<polygon points="'+[F(0.10,0.40),F(0.90,0.40),F(0.90,0.66),F(0.10,0.66)].join(' ')+'" fill="#BFDBFE" stroke="#5A7AB0" stroke-width="3"/>';
     s += '<polygon points="'+[F(0.14,0.44),F(0.60,0.44),F(0.60,0.62),F(0.14,0.62)].join(' ')+'" fill="#E0EDFF" opacity="0.85"/>';
-    // monedero / lector
     s += '<polygon points="'+[F(0.10,0.70),F(0.90,0.70),F(0.90,0.98),F(0.10,0.98)].join(' ')+'" fill="#E8EEF7" stroke="'+AZUL+'" stroke-width="3"/>';
     s += '<polygon points="'+[F(0.30,0.76),F(0.82,0.76),F(0.82,0.88),F(0.30,0.88)].join(' ')+'" fill="#0F172A"/>';
     s += '<circle cx="'+(ox+88)+'" cy="'+(oy+0.84*wz)+'" r="6" fill="'+TEAL+'"/>';
-    // sombra proyectada
     s += '<ellipse cx="'+(ox+28)+'" cy="'+(oy+wz+38)+'" rx="'+((wx+wy)*0.55)+'" ry="22" fill="#1E293B" opacity="0.14"/>';
     return s;
   }
 
-  /* ---------- celular isométrico ---------- */
-  /* Celular vertical: cara frontal (pantalla) = cara DERECHA. */
   function celular(ox, oy, s){
     s = s || 1;
     var wx=64*s, wy=12*s, wz=128*s;
@@ -76,33 +67,23 @@ window.AG_ESCENAS = (function(){
     t += '<polygon points="'+L.join(' ')+'" fill="#3A4A63"/>';
     t += '<polygon points="'+R.join(' ')+'" fill="#56739E"/>';
     t += '<polygon points="'+T.join(' ')+'" fill="#8FA6C8"/>';
-    // pantalla brillante en la cara frontal
     t += '<polygon points="'+[F(0.10,0.06),F(0.90,0.06),F(0.90,0.92),F(0.10,0.92)].join(' ')+'" fill="#EAF3FF"/>';
-    // cámara trasera (punto en el canto superior)
     t += '<circle cx="'+(ox+wx*0.5)+'" cy="'+(oy+wx*0.5-4*s)+'" r="'+(5*s)+'" fill="'+TEAL+'"/>';
-    // sombra
     t += '<ellipse cx="'+(ox+wx*0.4)+'" cy="'+(oy+wz+10)+'" rx="'+(wx*0.7)+'" ry="'+(10*s)+'" fill="#1E293B" opacity="0.14"/>';
     return t;
   }
 
-  /* ---------- técnico isométrico (uniforme neutro) ---------- */
-  /* Persona simple: cabeza (caja), torso (caja), 2 piernas, 2 brazos, sosteniendo el celular. */
   function tecnico(ox, oy, conCel){
     var t = '';
-    // sombra
     t += '<ellipse cx="'+(ox+34)+'" cy="'+(oy+150)+'" rx="70" ry="16" fill="#1E293B" opacity="0.14"/>';
-    // piernas (2 cajas)
     t += '<polygon points="'+(ox+22)+','+(oy+86)+' '+(ox+52)+','+(oy+98)+' '+(ox+52)+','+(oy+146)+' '+(ox+22)+','+(oy+134)+'" fill="#47617F"/>';
     t += '<polygon points="'+(ox+54)+','+(oy+98)+' '+(ox+84)+','+(oy+86)+' '+(ox+84)+','+(oy+118)+' '+(ox+54)+','+(oy+130)+'" fill="#5A7698"/>';
-    // torso
     t += '<polygon points="'+(ox+14)+','+(oy+14)+' '+(ox+80)+','+(oy+0)+' '+(ox+80)+','+(oy+88)+' '+(ox+14)+','+(oy+104)+'" fill="#6E8AA8"/>';
     t += '<polygon points="'+(ox+14)+','+(oy+14)+' '+(ox-10)+','+(oy+26)+' '+(ox-10)+','+(oy+114)+' '+(ox+14)+','+(oy+104)+'" fill="#4E6A8C"/>';
     t += '<polygon points="'+(ox-10)+','+(oy+26)+' '+(ox+80)+','+(oy+0)+' '+(ox+56)+','+(oy-12)+' '+(ox-34)+','+(oy+14)+'" fill="#86A2C4"/>';
-    // cabeza
     t += '<polygon points="'+(ox+30)+','+(oy-30)+' '+(ox+62)+','+(oy-42)+' '+(ox+62)+','+(oy+2)+' '+(ox+30)+','+(oy+12)+'" fill="#86A2C4"/>';
     t += '<polygon points="'+(ox+30)+','+(oy-30)+' '+(ox+4)+','+(oy-16)+' '+(ox+4)+','+(oy+24)+' '+(ox+30)+','+(oy+12)+'" fill="#6E8AA8"/>';
     t += '<polygon points="'+(ox+4)+','+(oy-16)+' '+(ox+62)+','+(oy-42)+' '+(ox+36)+','+(oy-54)+' '+(ox-22)+','+(oy-28)+'" fill="#A5BBD8"/>';
-    // brazos
     t += '<polygon points="'+(ox+14)+','+(oy+20)+' '+(ox-14)+','+(oy+30)+' '+(ox-14)+','+(oy+66)+' '+(ox+14)+','+(oy+56)+'" fill="#4E6A8C"/>';
     t += '<polygon points="'+(ox+80)+','+(oy+0)+' '+(ox+104)+','+(oy+12)+' '+(ox+104)+','+(oy+46)+' '+(ox+80)+','+(oy+34)+'" fill="#6E8AA8"/>';
     if(conCel){
@@ -111,187 +92,209 @@ window.AG_ESCENAS = (function(){
     return t;
   }
 
-  /* ---------- utilidades ---------- */
-  function escena(extra){
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' + extra + '</svg>';
+  function celularFoto(ox, oy, s){
+    s = s || 1;
+    var W = 190*s, H = 330*s;
+    var t = '';
+    t += '<ellipse cx="'+(ox+W/2)+'" cy="'+(oy+H+12)+'" rx="'+(W*0.72)+'" ry="16" fill="#1E293B" opacity="0.14"/>';
+    t += '<polygon points="'+(ox+W)+','+(oy+6)+' '+(ox+W+14*s)+','+(oy+14)+' '+(ox+W+14*s)+','+(oy+H+6)+' '+(ox+W)+','+(oy+H)+'" fill="#3A4A63"/>';
+    t += '<polygon points="'+ox+','+(oy)+' '+(ox+W)+','+(oy)+' '+(ox+W+14*s)+','+(oy+8)+' '+(ox+14*s)+','+(oy+8)+'" fill="#8FA6C8"/>';
+    t += '<rect x="'+ox+'" y="'+oy+'" width="'+W+'" height="'+H+'" rx="18" fill="#56739E"/>';
+    t += '<rect x="'+(ox+11*s)+'" y="'+(oy+11*s)+'" width="'+(W-22*s)+'" height="'+(H-22*s)+'" rx="12" fill="#0F172A"/>';
+    t += '<rect x="'+(ox+18*s)+'" y="'+(oy+18*s)+'" width="'+(W-36*s)+'" height="'+(H-36*s)+'" rx="8" fill="#EAF3FF"/>';
+    return t;
   }
-  function keyframes(name, body){
-    return '@keyframes ' + name + '{' + body + '}';
+
+  function fotoFachada(x, y, w, h, cerrada){
+    var t = '';
+    t += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#BFE3F5"/>';
+    t += '<rect x="'+x+'" y="'+(y+h*0.72)+'" width="'+w+'" height="'+(h*0.28)+'" fill="#C3CEDB"/>';
+    t += '<rect x="'+(x+w*0.10)+'" y="'+(y+h*0.24)+'" width="'+(w*0.80)+'" height="'+(h*0.48)+'" fill="'+WALL_C+'" stroke="#C9D4E3" stroke-width="2"/>';
+    t += '<rect x="'+(x+w*0.28)+'" y="'+(y+h*0.14)+'" width="'+(w*0.44)+'" height="'+(h*0.10)+'" fill="#0E7490"/>';
+    t += '<rect x="'+(x+w*0.28)+'" y="'+(y+h*0.14)+'" width="'+(w*0.44)+'" height="'+(h*0.045)+'" fill="#14B8A6"/>';
+    if(cerrada){
+      t += '<rect x="'+(x+w*0.42)+'" y="'+(y+h*0.36)+'" width="'+(w*0.16)+'" height="'+(h*0.36)+'" fill="#B9C4D2" stroke="#8FA6C8" stroke-width="2"/>';
+      t += '<circle cx="'+(x+w*0.54)+'" cy="'+(y+h*0.54)+'" r="2.5" fill="#64748B"/>';
+    } else {
+      t += '<rect x="'+(x+w*0.42)+'" y="'+(y+h*0.36)+'" width="'+(w*0.16)+'" height="'+(h*0.36)+'" fill="#5B7FB0"/>';
+      t += '<rect x="'+(x+w*0.42)+'" y="'+(y+h*0.36)+'" width="'+(w*0.06)+'" height="'+(h*0.36)+'" fill="#7E9CD4"/>';
+    }
+    return t;
   }
-  function style(s){ return '<style>' + s + '</style>'; }
+
+  function fotoInterior(x, y, w, h){
+    var t = '';
+    t += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+WALL_C+'"/>';
+    t += '<rect x="'+x+'" y="'+(y+h*0.72)+'" width="'+w+'" height="'+(h*0.28)+'" fill="'+FLOOR_C+'"/>';
+    t += '<circle cx="'+(x+w*0.5)+'" cy="'+(y+h*0.24)+'" r="'+(h*0.09)+'" fill="#FFD166"/>';
+    t += '<path d="M'+(x+w*0.5)+' '+(y+h*0.24-h*0.13)+' v-'+(h*0.07)+' M'+(x+w*0.5-h*0.09)+' '+(y+h*0.16)+' l-'+(h*0.05)+' -'+(h*0.05)+' M'+(x+w*0.5+h*0.09)+' '+(y+h*0.16)+' l'+(h*0.05)+' -'+(h*0.05)+'" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>';
+    t += '<rect x="'+(x+w*0.14)+'" y="'+(y+h*0.42)+'" width="'+(w*0.72)+'" height="'+(h*0.24)+'" fill="none" stroke="#C9D4E3" stroke-width="2" stroke-dasharray="6 5"/>';
+    return t;
+  }
+
+  function badgeFoto(x, y, n, act){
+    var fill = act ? TEAL : '#CBD5E1';
+    var col = act ? '#FFFFFF' : '#64748B';
+    return '<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+fill+'"/>' +
+      '<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-family="Arial" font-size="19" font-weight="bold" fill="'+col+'">'+n+'</text>';
+  }
+
+  function foco(x, y, w, h){
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="10 7"/>' +
+      '<circle cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" r="4" fill="'+TEAL+'"/>';
+  }
+  function dedo(x, y){
+    return '<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="27" fill="#F0C9A1" transform="rotate(-22 '+x+' '+y+')"/>';
+  }
+
+  function maquinaMini(x, y, w, h){
+    var t = '';
+    t += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#7E9CD4" stroke="'+AZUL+'" stroke-width="2.5"/>';
+    t += '<rect x="'+(x+w*0.14)+'" y="'+(y+h*0.08)+'" width="'+(w*0.72)+'" height="'+(h*0.22)+'" rx="3" fill="#0F172A"/>';
+    t += '<rect x="'+(x+w*0.14)+'" y="'+(y+h*0.38)+'" width="'+(w*0.72)+'" height="'+(h*0.24)+'" rx="3" fill="#BFDBFE" stroke="#5A7AB0" stroke-width="2"/>';
+    t += '<rect x="'+(x+w*0.14)+'" y="'+(y+h*0.70)+'" width="'+(w*0.72)+'" height="'+(h*0.22)+'" rx="3" fill="#E8EEF7" stroke="'+AZUL+'" stroke-width="2"/>';
+    t += '<rect x="'+(x+w*0.30)+'" y="'+(y+h*0.76)+'" width="'+(w*0.40)+'" height="'+(h*0.08)+'" rx="3" fill="#0F172A"/>';
+    return t;
+  }
 
   var st = {};
 
-  /* ============================================================
-     s01 · Portada — máquina vending isométrica
-     ============================================================ */
-  st.s01 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag01-g{animation:ag01g 3.2s ease-in-out infinite}@keyframes ag01g{0%,100%{opacity:.55}50%{opacity:.95}}</style>' +
-    piso(340) + maquina(400, 26) +
-    '<circle class="ag01-g" cx="470" cy="150" r="20" fill="'+TEAL+'"/>' +
-    '</svg>';
+  st.s01 = escena(
+    '<style>.ag01-g{animation:ag01g 3.2s ease-in-out infinite}@keyframes ag01g{0%,100%{opacity:.5}50%{opacity:.9}}</style>' +
+    piso(360) +
+    '<g transform="translate(300 26) scale(1.22)">' + maquina(0,0) + '</g>' +
+    '<g class="ag01-g"><circle cx="520" cy="140" r="20" fill="'+TEAL+'"/><circle cx="300" cy="180" r="9" fill="'+TEAL_V+'"/></g>'
+  );
 
-  /* ============================================================
-     s02 · Reglas de Oro — lista con máquina detrás
-     ============================================================ */
-  st.s02 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s02 = escena(
     '<style>.ag02-p{animation:ag02p 2.4s ease-in-out infinite}@keyframes ag02p{0%,100%{opacity:.3}50%{opacity:1}}</style>' +
-    piso(350) + maquina(300, 70) +
+    piso(352) +
+    '<g transform="translate(96 96) scale(0.62)">' + maquina(0,0) + '</g>' +
     '<g class="ag02-p">' +
-    '<polygon points="540,40 620,72 620,112 540,80" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<polygon points="552,60 608,84 608,214 552,190" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<circle cx="580" cy="120" r="7" fill="'+TEAL+'"/><circle cx="580" cy="150" r="7" fill="'+TEAL+'"/><circle cx="580" cy="180" r="7" fill="'+TEAL+'"/>' +
-    '</g></svg>';
+    '<polygon points="430,44 740,199 740,352 430,197" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3.5"/>' +
+    '<circle cx="470" cy="92" r="11" fill="'+TEAL+'"/><circle cx="470" cy="140" r="11" fill="'+TEAL+'"/><circle cx="470" cy="188" r="11" fill="'+TEAL+'"/><circle cx="470" cy="236" r="11" fill="'+TEAL+'"/><circle cx="470" cy="284" r="11" fill="'+TEAL+'"/>' +
+    '<line x1="494" y1="98" x2="712" y2="140" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="494" y1="146" x2="694" y2="188" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="494" y1="194" x2="704" y2="236" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="494" y1="242" x2="680" y2="284" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="494" y1="290" x2="660" y2="326" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '</g>'
+  );
 
-  /* ============================================================
-     s03 · Regla 1 — trapo limpia el lente (celular iso + trapo)
-     ============================================================ */
-  st.s03 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag03-rub{animation:ag03r 1.5s ease-in-out infinite}@keyframes ag03r{0%,100%{transform:translate(-18px,0)}50%{transform:translate(18px,0)}}.ag03-sp{animation:ag03s 1.5s ease-in-out infinite}@keyframes ag03s{0%,100%{opacity:0}50%{opacity:1}}</style>' +
-    piso(380) +
-    '<g transform="translate(320 90)">' + celular(60, 60, 1.1) + '</g>' +
-    '<g class="ag03-rub"><polygon points="470,120 560,150 560,180 470,150" fill="'+TEAL+'" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<line x1="488" y1="138" x2="540" y2="160" stroke="#FFFFFF" stroke-width="4" opacity=".7"/></g>' +
-    '<g class="ag03-sp"><polygon points="500,110 512,120 500,126 488,120" fill="'+TEAL_V+'"/></g>' +
-    '</svg>';
+  st.s03 = escena(
+    '<style>.ag03-rub{animation:ag03r 1.5s ease-in-out infinite}@keyframes ag03r{0%,100%{transform:translate(-22px,0)}50%{transform:translate(22px,0)}}.ag03-sp{animation:ag03s 1.5s ease-in-out infinite}@keyframes ag03s{0%,100%{opacity:0}50%{opacity:1}}</style>' +
+    piso(384) +
+    '<g transform="translate(170 40) scale(1.5)">' + celular(40,40,1.1) + '</g>' +
+    '<g class="ag03-rub"><polygon points="420,120 540,160 540,200 420,160" fill="'+TEAL+'" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="442" y1="140" x2="520" y2="170" stroke="#FFFFFF" stroke-width="4" opacity=".7"/></g>' +
+    '<g class="ag03-sp"><polygon points="470,100 486,112 470,120 454,112" fill="'+TEAL_V+'"/></g>' +
+    '<g class="ag03-sp" style="animation-delay:-.8s"><polygon points="520,90 532,100 520,106 508,100" fill="'+TEAL_V+'"/></g>'
+  );
 
-  /* ============================================================
-     s04 · Regla 2 — VERTICAL (celular recto vs girado)
-     ============================================================ */
-  st.s04 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s04 = escena(
     '<style>.ag04-x{animation:ag04x 1s ease-in-out infinite}@keyframes ag04x{0%,100%{opacity:1}50%{opacity:.15}}.ag04-sh{animation:ag04sh .5s ease-in-out infinite}@keyframes ag04sh{0%,100%{transform:translate(0) rotate(0deg)}25%{transform:translate(-3px) rotate(-1deg)}75%{transform:translate(3px) rotate(1deg)}}</style>' +
-    piso(380) +
-    '<g class="ag04-sh">' + celular(300, 90, 1.0) + '</g>' +
-    '<circle cx="330" cy="140" r="24" fill="none" stroke="'+VERDE+'" stroke-width="5"/>' +
-    '<path d="M316 140 l10 10 l22 -24" stroke="'+VERDE+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<g class="ag04-x" transform="translate(70 40)">' + celular(360, 90, 0.9) + '</g>' +
-    '<g class="ag04-x"><line x1="430" y1="150" x2="470" y2="190" stroke="'+ROJO+'" stroke-width="9" stroke-linecap="round"/><line x1="470" y1="150" x2="430" y2="190" stroke="'+ROJO+'" stroke-width="9" stroke-linecap="round"/></g>' +
-    '</svg>';
+    piso(384) +
+    '<g class="ag04-sh"><g transform="translate(150 60) scale(1.5)">' + celular(40,40,1.0) + '</g></g>' +
+    '<circle cx="270" cy="130" r="26" fill="none" stroke="'+VERDE+'" stroke-width="5"/>' +
+    '<path d="M254 130 l11 11 l24 -26" stroke="'+VERDE+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<g class="ag04-x" transform="translate(430 70)"><g transform="scale(1.5)">' + celular(40,40,0.95) + '</g></g>' +
+    '<g class="ag04-x"><line x1="560" y1="150" x2="610" y2="200" stroke="'+ROJO+'" stroke-width="10" stroke-linecap="round"/><line x1="610" y1="150" x2="560" y2="200" stroke="'+ROJO+'" stroke-width="10" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s05 · Regla 3 — celular grande con equipo en pantalla, foco,
-     y 2 mini escenas: luz de frente ✔ / sol detrás ✖
-     ============================================================ */
-  st.s05 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag05-f{animation:ag05f 2s ease-in-out infinite}@keyframes ag05f{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.ag05-tap{animation:ag05t 2.4s ease-in-out infinite}@keyframes ag05t{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,-18px)}}</style>' +
-    piso(392) +
-    // celular grande con equipo dentro
-    '<g transform="translate(120 20)">' +
-    '<polygon points="0,0 300,150 300,344 0,194" fill="#3A4A63"/>' +
-    '<polygon points="60,30 360,180 360,374 60,224" fill="#56739E"/>' +
-    '<polygon points="0,0 60,30 360,180 300,150" fill="#8FA6C8"/>' +
-    // pantalla (equipo vending pequeño dentro)
-    '<polygon points="16,26 272,154 272,318 16,190" fill="#EAF3FF"/>' +
-    '<g class="ag05-f"><polygon points="60,60 220,140 220,250 60,170" fill="#0F172A"/><polygon points="70,75 210,145 210,240 70,172" fill="#1E293B"/></g>' +
-    // cuadro de enfoque donde toca el dedo
-    '<g class="ag05-f"><rect x="84" y="92" width="110" height="74" fill="none" stroke="'+TEAL+'" stroke-width="4" transform="skewY(-26.565)"/><circle cx="139" cy="130" r="4" fill="'+TEAL+'"/></g>' +
-    '</g>' +
-    // dedo tocando
-    '<g class="ag05-tap"><ellipse cx="250" cy="150" rx="20" ry="30" fill="#F0C9A1" transform="rotate(-20 250 150)"/></g>' +
-    // mini escena 1: luz de frente ✔
-    '<g><polygon points="430,120 520,150 520,220 430,190" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="2.5"/>' +
-    '<polygon points="446,138 500,160 500,206 446,184" fill="'+WALL_C+'"/>' +
-    '<circle cx="470" cy="128" r="12" fill="#FFD166"/>' +
-    '<path d="M470 118 l0 -12 m0 12 l0 -12" stroke="#FFD166" stroke-width="3"/>' +
-    '<polygon points="440,230 500,230 480,258 460,258" fill="'+T_RGT+'"/>' +
-    '<path d="M462 182 l8 10 l14 -18" stroke="'+VERDE+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
-    // mini escena 2: sol/ventana detrás ✖
-    '<g transform="translate(120 60)"><polygon points="430,120 520,150 520,220 430,190" fill="#FFFFFF" stroke="#9A3412" stroke-width="2.5"/>' +
-    '<circle cx="510" cy="130" r="14" fill="#FFD166"/>' +
-    '<rect x="462" y="138" width="54" height="52" fill="#FFF3D6" stroke="#9A3412" stroke-width="2"/>' +
-    '<polygon points="440,230 500,230 480,258 460,258" fill="#3A4A63"/>' +
-    '<g><line x1="468" y1="180" x2="488" y2="200" stroke="'+ROJO+'" stroke-width="6" stroke-linecap="round"/><line x1="488" y1="180" x2="468" y2="200" stroke="'+ROJO+'" stroke-width="6" stroke-linecap="round"/></g></g>' +
-    '</svg>';
+  st.s05 = escena(
+    '<style>.ag05-f{animation:ag05f 2s ease-in-out infinite}@keyframes ag05f{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}.ag05-tap{animation:ag05t 2.4s ease-in-out infinite}@keyframes ag05t{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,-20px)}}.ag05-r{animation:ag05r 2s ease-in-out infinite}@keyframes ag05r{0%,100%{opacity:.25}50%{opacity:.7}}</style>' +
+    piso(398) +
+    '<g transform="translate(150 30)">' + celularFoto(0,0,1.0) + '</g>' +
+    '<g transform="translate(150 30)">' + maquinaMini(38, 70, 114, 150) + '</g>' +
+    '<g class="ag05-f">' + foco(188, 120, 70, 60) + '</g>' +
+    '<g class="ag05-tap">' + dedo(250, 150) + '</g>' +
+    '<g><rect x="440" y="60" width="300" height="140" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
+    '<circle class="ag05-r" cx="500" cy="108" r="16" fill="#FFD166"/>' +
+    '<path d="M500 84 v-12 M480 96 l-9 -9 M520 96 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<g transform="translate(560 78)">' + maquinaMini(0,0,60,60) + '</g>' +
+    '<circle cx="620" cy="180" r="18" fill="'+VERDE+'"/>' +
+    '<path d="M612 180 l6 7 l13 -15" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    '<g><rect x="440" y="250" width="300" height="140" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
+    '<circle class="ag05-r" cx="680" cy="300" r="16" fill="#FFD166"/>' +
+    '<path d="M680 276 v-12 M660 288 l-9 -9 M700 288 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<rect x="600" y="290" width="56" height="38" fill="#FFF3D6" stroke="#9A3412" stroke-width="2"/>' +
+    '<g transform="translate(470 300)">' + maquinaMini(0,0,60,60) + '</g>' +
+    '<line x1="620" y1="360" x2="646" y2="380" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="646" y1="360" x2="620" y2="380" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s06 · Regla 4 — codos pegados (técnico con celular)
-     ============================================================ */
-  st.s06 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s06 = escena(
     '<style>.ag06-b{animation:ag06b 2s ease-in-out infinite}@keyframes ag06b{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}</style>' +
     piso(392) +
-    '<g class="ag06-b">' + tecnico(200, 96, true) + '</g>' +
-    '<g class="ag06-b"><ellipse cx="620" cy="330" rx="60" ry="10" fill="#1E293B" opacity=".1"/></g>' +
-    '</svg>';
+    '<g class="ag06-b"><g transform="translate(320 176) scale(1.5)">' + tecnico(0,0,true) + '</g></g>' +
+    '<g class="ag06-b"><path d="M240 210 a40 40 0 0 0 -4 60" stroke="'+VERDE+'" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<path d="M510 200 a40 40 0 0 1 6 62" stroke="'+VERDE+'" stroke-width="7" fill="none" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s07 · Regla 5 — ordena el cuadro (✔ limpio / ✖ desordenado)
-     ============================================================ */
-  st.s07 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s07 = escena(
     '<style>.ag07-x{animation:ag07x 1s ease-in-out infinite}@keyframes ag07x{0%,100%{opacity:1}50%{opacity:.15}}</style>' +
     piso(340) + pared(250) +
-    '<polygon points="60,250 260,250 220,150 100,150" fill="#FFFFFF" stroke="'+VERDE+'" stroke-width="4"/>' +
-    '<path d="M120 200 l16 16 l36 -40" stroke="'+VERDE+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<polygon points="420,250 620,250 580,150 460,150" fill="#FFFFFF" stroke="'+ROJO+'" stroke-width="4"/>' +
+    '<polygon points="60,150 340,290 340,380 60,240" fill="#FFFFFF" stroke="'+VERDE+'" stroke-width="4"/>' +
+    '<g transform="translate(120 210) scale(0.5)">' + maquina(0,0) + '</g>' +
+    '<path d="M90 190 l14 14 l30 -34" stroke="'+VERDE+'" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<polygon points="440,150 720,290 720,380 440,240" fill="#FFFFFF" stroke="'+ROJO+'" stroke-width="4"/>' +
     '<g class="ag07-x">' +
-    '<polygon points="460,180 540,210 540,240 460,210" fill="#C9D4E3"/>' +
-    '<polygon points="480,120 500,110 550,240 520,250" fill="#C9D4E3" opacity=".8"/>' +
-    '<line x1="500" y1="160" x2="560" y2="190" stroke="'+ROJO+'" stroke-width="8" stroke-linecap="round"/>' +
-    '<line x1="560" y1="160" x2="500" y2="190" stroke="'+ROJO+'" stroke-width="8" stroke-linecap="round"/>' +
-    '</g></svg>';
+    '<polygon points="480,210 560,250 560,282 480,242" fill="#C9D4E3"/>' +
+    '<polygon points="600,180 626,166 656,300 628,310" fill="#C9D4E3" opacity=".85"/>' +
+    '<circle cx="520" cy="330" r="24" fill="#C9D4E3"/>' +
+    '<polygon points="620,340 680,362 680,384 620,362" fill="#C9D4E3" opacity=".7"/>' +
+    '<line x1="560" y1="250" x2="614" y2="276" stroke="'+ROJO+'" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="614" y1="250" x2="560" y2="276" stroke="'+ROJO+'" stroke-width="8" stroke-linecap="round"/>' +
+    '</g>'
+  );
 
-  /* ============================================================
-     s08 · FASE ANTES — lugar vacío con placeholder pulsante
-     ============================================================ */
-  st.s08 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag08-p{animation:ag08p 2.2s ease-in-out infinite}@keyframes ag08p{0%,100%{opacity:.9}50%{opacity:.2}}</style>' +
-    piso(300) + pared(220) +
-    '<g class="ag08-p"><polygon points="300,90 520,200 520,300 300,190" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="14 12"/></g>' +
-    '</svg>';
+  st.s08 = escena(
+    '<style>.ag08-p{animation:ag08p 2.2s ease-in-out infinite}@keyframes ag08p{0%,100%{opacity:.9}50%{opacity:.25}}</style>' +
+    piso(300) + pared(224) +
+    '<g transform="translate(96 90) scale(1.25)">' + tecnico(0,0,true) + '</g>' +
+    '<g class="ag08-p"><g transform="translate(420 96) scale(0.9)">' +
+    '<polygon points="0,0 200,100 200,260 0,160" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="14 12"/>' +
+    '<polygon points="0,0 200,100 160,130 -40,30" fill="none" stroke="'+TEAL+'" stroke-width="3" stroke-dasharray="14 12"/>' +
+    '</g></g>'
+  );
 
-  /* ============================================================
-     s09 · Afuera — 2 fotos abiertas (fachada genérica, 2 ángulos)
-     ============================================================ */
-  st.s09 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag09-a{animation:ag09a 2.4s ease-in-out infinite}@keyframes ag09a{0%,100%{opacity:1}50%{opacity:.15}}.ag09-b{animation:ag09b 2.4s ease-in-out infinite}@keyframes ag09b{0%,100%{opacity:.15}50%{opacity:1}}</style>' +
-    piso(340) + pared(240) +
-    '<polygon points="60,60 320,190 320,260 60,130" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<polygon points="470,60 730,190 730,260 470,130" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4" opacity=".6"/>' +
-    '<g class="ag09-a"><polygon points="120,150 250,215 250,245 120,180" fill="'+TEAL+'" opacity=".35"/></g>' +
-    '<g class="ag09-b"><polygon points="510,150 640,215 640,245 510,180" fill="'+TEAL+'" opacity=".35"/></g>' +
-    '</svg>';
+  st.s09 = escena(
+    '<style>.ag09-a{animation:ag09a 2.4s ease-in-out infinite}@keyframes ag09a{0%,100%{opacity:1}50%{opacity:.2}}.ag09-b{animation:ag09b 2.4s ease-in-out infinite}@keyframes ag09b{0%,100%{opacity:.2}50%{opacity:1}}</style>' +
+    piso(390) +
+    '<g transform="translate(120 26) scale(0.92)">' + celularFoto(0,0,1) + '</g>' +
+    '<g transform="translate(120 26)">' + fotoFachada(20, 32, 150, 276, false) + '</g>' +
+    '<g class="ag09-a">' + badgeFoto(300, 300, 1, true) + '</g>' +
+    '<g class="ag09-b">' + badgeFoto(340, 300, 2, false) + '</g>'
+  );
 
-  /* ============================================================
-     s10 · Afuera — 2 fotos cerradas (entrada)
-     ============================================================ */
-  st.s10 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag10-a{animation:ag10a 2.4s ease-in-out infinite}@keyframes ag10a{0%,100%{opacity:1}50%{opacity:.15}}.ag10-b{animation:ag10b 2.4s ease-in-out infinite}@keyframes ag10b{0%,100%{opacity:.15}50%{opacity:1}}</style>' +
-    piso(330) + pared(230) +
-    '<polygon points="140,70 460,230 460,310 140,150" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<polygon points="470,40 700,155 700,310 470,220" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4" opacity=".6"/>' +
-    '<g class="ag10-a"><polygon points="200,160 360,240 360,290 200,210" fill="'+TEAL+'" opacity=".4"/></g>' +
-    '<g class="ag10-b"><polygon points="520,150 610,195 610,260 520,215" fill="'+TEAL+'" opacity=".4"/></g>' +
-    '</svg>';
+  st.s10 = escena(
+    '<style>.ag10-a{animation:ag10a 2.4s ease-in-out infinite}@keyframes ag10a{0%,100%{opacity:1}50%{opacity:.2}}.ag10-b{animation:ag10b 2.4s ease-in-out infinite}@keyframes ag10b{0%,100%{opacity:.2}50%{opacity:1}}</style>' +
+    piso(390) +
+    '<g transform="translate(120 26) scale(0.92)">' + celularFoto(0,0,1) + '</g>' +
+    '<g transform="translate(120 26)">' + fotoFachada(20, 32, 150, 276, true) + '</g>' +
+    '<g class="ag10-a">' + badgeFoto(300, 300, 1, true) + '</g>' +
+    '<g class="ag10-b">' + badgeFoto(340, 300, 2, false) + '</g>'
+  );
 
-  /* ============================================================
-     s11 · Afuera — 2 videos caminando (técnico camina, contador 10 pasos)
-     ============================================================ */
-  st.s11 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s11 = escena(
     '<style>.ag11-w{animation:ag11w 7s ease-in-out infinite}@keyframes ag11w{0%,12%{transform:translateX(0)}55%,67%{transform:translateX(300px)}100%{transform:translateX(0)}}.ag11-la{animation:ag11l .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes ag11l{0%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}.ag11-n{animation:ag11n 7s steps(1) infinite}@keyframes ag11n{0%,49%{opacity:1}50%,100%{opacity:.2}}</style>' +
     piso(330) + pared(240) +
     '<line x1="40" y1="376" x2="760" y2="376" stroke="'+TEAL+'" stroke-width="5" stroke-dasharray="16 14"/>' +
-    '<g class="ag11-w">' + tecnico(100, 120, true) + '</g>' +
-    '<g class="ag11-n"><rect x="560" y="388" width="46" height="32" rx="6" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="2.5"/><text x="583" y="410" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1E293B">10</text></g>' +
-    '</svg>';
+    '<g class="ag11-w"><g transform="translate(62 30) scale(1.45)">' + tecnico(0,0,true) + '</g></g>' +
+    '<g class="ag11-n"><rect x="570" y="388" width="52" height="36" rx="8" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="2.5"/>' +
+    '<text x="596" y="413" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#1E293B">10</text></g>'
+  );
 
-  /* ============================================================
-     s12 · Adentro — 2 fotos abiertas (interior, pared + piso)
-     ============================================================ */
-  st.s12 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag12-a{animation:ag12a 2.4s ease-in-out infinite}@keyframes ag12a{0%,100%{opacity:1}50%{opacity:.15}}.ag12-b{animation:ag12b 2.4s ease-in-out infinite}@keyframes ag12b{0%,100%{opacity:.15}50%{opacity:1}}</style>' +
-    piso(320) + pared(230) +
-    '<polygon points="100,70 360,200 360,330 100,200" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<polygon points="470,70 710,190 710,330 470,210" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4" opacity=".6"/>' +
-    '<g class="ag12-a"><polygon points="160,180 300,250 300,290 160,220" fill="'+TEAL+'" opacity=".4"/></g>' +
-    '<g class="ag12-b"><polygon points="520,200 640,260 640,300 520,240" fill="'+TEAL+'" opacity=".4"/></g>' +
-    // luz encendida (símbolo)
-    '<circle cx="640" cy="90" r="16" fill="#FFD166"/>' +
-    '<path d="M640 74 l0 -14 M640 74 l0 -14 M626 88 l-10 -10 M654 88 l10 -10" stroke="#FFD166" stroke-width="3"/>' +
-    '</svg>';
+  st.s12 = escena(
+    '<style>.ag12-a{animation:ag12a 2.4s ease-in-out infinite}@keyframes ag12a{0%,100%{opacity:1}50%{opacity:.2}}.ag12-b{animation:ag12b 2.4s ease-in-out infinite}@keyframes ag12b{0%,100%{opacity:.2}50%{opacity:1}}</style>' +
+    piso(390) +
+    '<g transform="translate(120 26) scale(0.92)">' + celularFoto(0,0,1) + '</g>' +
+    '<g transform="translate(120 26)">' + fotoInterior(20, 32, 150, 276) + '</g>' +
+    '<g class="ag12-a">' + badgeFoto(300, 300, 1, true) + '</g>' +
+    '<g class="ag12-b">' + badgeFoto(340, 300, 2, false) + '</g>'
+  );
 
-  /* ============================================================
-     s13 · Adentro — conexiones de agua y luz (mantiene igual que v3)
-     ============================================================ */
-  st.s13 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s13 = escena(
     '<style>.ag13-d{animation:ag13d 1.5s ease-in infinite}@keyframes ag13d{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(46px);opacity:0}}</style>' +
     piso(384) + pared(240) +
     '<g><rect x="322" y="20" width="166" height="36" rx="18" fill="'+TEAL+'"/><text x="405" y="45" text-anchor="middle" font-family="Arial" font-size="17" font-weight="bold" fill="#FFFFFF">AGUA + LUZ</text></g>' +
@@ -305,92 +308,71 @@ window.AG_ESCENAS = (function(){
     '<polygon points="470,160 720,160 680,210 470,210" fill="#E0A26B"/>' +
     '<polygon points="470,160 510,120 760,120 720,160" fill="#F2C79B"/>' +
     '<path d="M470 200 l-16 30 16 30 M720 210 l-8 30 8 30" stroke="#9A3412" stroke-width="5" fill="none"/>' +
-    '<circle cx="620" cy="280" r="12" fill="#FFD166"/><path d="M620 268 l0 -14 M620 268 l0 -14" stroke="#FFD166" stroke-width="3"/>' +
-    '</svg>';
+    '<circle cx="620" cy="280" r="12" fill="#FFD166"/><path d="M620 268 l0 -14 M620 268 l0 -14" stroke="#FFD166" stroke-width="3"/>'
+  );
 
-  /* ============================================================
-     s14 · Adentro — 10 pasos (técnico camina)
-     ============================================================ */
-  st.s14 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag14-w{animation:ag14w 8s ease-in-out infinite}@keyframes ag14w{0%,12%{transform:translateX(0)}55%,67%{transform:translateX(320px)}100%{transform:translateX(0)}}</style>' +
+  st.s14 = escena(
+    '<style>.ag14-w{animation:ag14w 8s ease-in-out infinite}@keyframes ag14w{0%,12%{transform:translateX(0)}55%,67%{transform:translateX(300px)}100%{transform:translateX(0)}}.ag14-la{animation:ag14l .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes ag14l{from{transform:rotate(12deg)}to{transform:rotate(-12deg)}}</style>' +
     piso(310) + pared(220) +
-    '<g class="ag14-w">' + tecnico(120, 110, true) + '</g>' +
-    '<line x1="40" y1="366" x2="760" y2="366" stroke="'+TEAL+'" stroke-width="5" stroke-dasharray="16 14"/>' +
-    '</svg>';
+    '<g transform="translate(560 160) scale(0.5)">' + maquina(0,0) + '</g>' +
+    '<line x1="40" y1="376" x2="760" y2="376" stroke="'+TEAL+'" stroke-width="5" stroke-dasharray="16 14"/>' +
+    '<g class="ag14-w"><g transform="translate(62 30) scale(1.45)">' + tecnico(0,0,true) + '</g></g>'
+  );
 
-  /* ============================================================
-     s15 · FASE DESPUÉS — máquina lista
-     ============================================================ */
-  st.s15 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s15 = escena(
     '<style>.ag15-g{animation:ag15g 1.6s ease-in-out infinite}@keyframes ag15g{0%,100%{opacity:.25}50%{opacity:.7}}.ag15-b{animation:ag15b 1.6s ease-in-out infinite alternate}@keyframes ag15b{from{transform:translateY(0)}to{transform:translateY(-4px)}}</style>' +
     piso(392) +
-    '<g class="ag15-b">' + maquina(330, 70) + '</g>' +
-    '<g class="ag15-g"><circle cx="430" cy="180" r="16" fill="'+VERDE+'"/></g>' +
-    '<circle cx="430" cy="180" r="16" fill="none" stroke="'+VERDE+'" stroke-width="3" opacity=".5"/>' +
-    '</svg>';
+    '<g class="ag15-b"><g transform="translate(300 60) scale(1.15)">' + maquina(0,0) + '</g></g>' +
+    '<g class="ag15-g"><circle cx="500" cy="170" r="18" fill="'+VERDE+'"/></g>' +
+    '<circle cx="500" cy="170" r="18" fill="none" stroke="'+VERDE+'" stroke-width="3" opacity=".5"/>'
+  );
 
-  /* ============================================================
-     s16 · Repite Antes/Después — antes (lineas) vs después (máquina)
-     ============================================================ */
-  st.s16 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s16 = escena(
     '<style>.ag16-g{animation:ag16g 2.4s ease-in-out infinite alternate}@keyframes ag16g{from{opacity:.15}to{opacity:.5}}</style>' +
     piso(340) +
-    // ANTES (dashed, vacío)
-    '<g><polygon points="50,60 330,200 330,330 50,190" fill="none" stroke="'+AZUL+'" stroke-width="3" stroke-dasharray="9 7"/>' +
-    '<polygon points="180,140 300,200 300,250 180,190" fill="#FFFFFF" opacity=".6"/></g>' +
-    // DESPUÉS (máquina)
-    '<g transform="translate(150 0)">' + maquina(300, 78) + '</g>' +
-    '<g class="ag16-g"><polygon points="60,250 300,250 300,330 60,330" fill="#FFFFFF"/></g>' +
-    '</svg>';
+    '<g class="ag16-g"><g transform="translate(60 120) scale(0.72)">' +
+    '<polygon points="0,0 200,100 200,260 0,160" fill="none" stroke="'+AZUL+'" stroke-width="4" stroke-dasharray="9 7"/>' +
+    '<polygon points="0,0 200,100 160,130 -40,30" fill="none" stroke="'+AZUL+'" stroke-width="3" stroke-dasharray="9 7"/>' +
+    '</g></g>' +
+    '<g transform="translate(420 96) scale(0.82)">' + maquina(0,0) + '</g>'
+  );
 
-  /* ============================================================
-     s17 · Tomas de cerca — 3 recuadros: pantalla, botones+monedero/lector
-     ============================================================ */
-  st.s17 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s17 = escena(
     '<style>.ag17-p{animation:ag17p 2s ease-in-out infinite}@keyframes ag17p{0%,100%{opacity:.4}50%{opacity:1}}.ag17-b{animation:ag17b 1s steps(2,start) infinite}@keyframes ag17b{0%{opacity:1}50%{opacity:.3}}</style>' +
     piso(416) +
     '<g transform="translate(20 24)"><polygon points="0,0 244,122 244,420 0,298" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>' +
-    // pantalla
     '<polygon points="20,26 200,116 200,180 20,90" fill="#0F172A"/>' +
     '<polygon points="26,38 190,120 190,168 26,86" fill="#1E293B"/>' +
     '<circle cx="110" cy="104" r="16" fill="#38BDF8"/>' +
     '<rect x="60" y="120" width="90" height="8" rx="4" fill="#334155"/>' +
     '<rect x="60" y="136" width="66" height="8" rx="4" fill="#334155"/>' +
-    '</g>' +
+    '<rect class="ag17-p" x="40" y="210" width="120" height="22" rx="11" fill="'+TEAL+'" opacity=".85"/></g>' +
     '<g transform="translate(290 24)"><polygon points="0,0 200,100 200,418 0,318" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>' +
-    // botones
     '<ellipse cx="60" cy="140" rx="26" ry="14" fill="'+AZUL+'" transform="skewY(-26.565)"/>' +
     '<ellipse cx="120" cy="150" rx="26" ry="14" fill="'+AZUL+'" transform="skewY(-26.565)"/>' +
     '<ellipse cx="60" cy="200" rx="26" ry="14" fill="'+AZUL+'" transform="skewY(-26.565)"/>' +
     '<ellipse cx="120" cy="210" rx="26" ry="14" fill="'+AZUL+'" transform="skewY(-26.565)"/>' +
-    // monedero / lector
     '<polygon points="30,240 180,315 180,350 30,275" fill="#E8EEF7" stroke="'+AZUL+'" stroke-width="3"/>' +
     '<rect x="52" y="280" width="60" height="12" rx="4" fill="#0F172A"/>' +
-    '<circle class="ag17-b" cx="150" cy="302" r="7" fill="'+TEAL+'"/>' +
-    '</g>' +
+    '<circle class="ag17-b" cx="150" cy="302" r="7" fill="'+TEAL+'"/></g>' +
     '<g transform="translate(560 24)"><polygon points="0,0 200,100 200,418 0,318" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>' +
-    // botones + lector de tarjeta (detalle)
     '<ellipse cx="60" cy="120" rx="24" ry="13" fill="'+AZUL_V+'" transform="skewY(-26.565)"/>' +
     '<ellipse cx="112" cy="130" rx="24" ry="13" fill="'+AZUL_V+'" transform="skewY(-26.565)"/>' +
     '<polygon points="40,180 160,240 160,280 40,220" fill="#0F172A"/>' +
-    '<line x1="70" y1="212" x2="70" y2="252" stroke="'+TEAL+'" stroke-width="4"/>' +
-    '</g></svg>';
+    '<line x1="70" y1="212" x2="104" y2="226" stroke="'+TEAL+'" stroke-width="4" stroke-linecap="round"/>' +
+    '<line x1="70" y1="226" x2="104" y2="240" stroke="'+TEAL+'" stroke-width="4" stroke-linecap="round"/>' +
+    '<line x1="70" y1="240" x2="104" y2="254" stroke="'+TEAL+'" stroke-width="4" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s18 · Despachando · plano medio 2 m (máquina + producto sale)
-     ============================================================ */
-  st.s18 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s18 = escena(
     '<style>.ag18-p{animation:ag18p .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 50%}@keyframes ag18p{from{transform:rotate(0deg)}to{transform:rotate(-8deg)}}.ag18-drop{animation:ag18d 1.2s linear infinite}@keyframes ag18d{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(0,52px);opacity:0}}</style>' +
     piso(392) +
-    '<g>' + maquina(300, 90) + '</g>' +
+    '<g transform="translate(280 84) scale(1.1)">' + maquina(0,0) + '</g>' +
     '<g class="ag18-p"><polygon points="120,250 260,320 250,370 110,300" fill="'+TEAL+'" stroke="'+AZUL+'" stroke-width="3"/></g>' +
-    '<g class="ag18-drop"><ellipse cx="470" cy="320" rx="10" ry="14" fill="#F2C79B"/></g>' +
-    '</svg>';
+    '<g class="ag18-drop"><ellipse cx="480" cy="320" rx="10" ry="14" fill="#F2C79B"/></g>'
+  );
 
-  /* ============================================================
-     s19 · Despachando · plano cerrado (producto cayendo)
-     ============================================================ */
-  st.s19 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s19 = escena(
     '<style>.ag19-drop{animation:ag19d 1.1s linear infinite}@keyframes ag19d{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(130px);opacity:0}}.ag19-d2{animation:ag19d 1.1s linear .5s infinite}</style>' +
     piso(392) +
     '<polygon points="120,120 680,120 680,350 120,350" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
@@ -398,67 +380,52 @@ window.AG_ESCENAS = (function(){
     '<polygon points="180,150 220,120 560,120 560,150" fill="'+T_TOP+'"/>' +
     '<rect class="ag19-drop" x="380" y="200" width="14" height="60" rx="7" fill="#38BDF8"/>' +
     '<rect class="ag19-d2" x="410" y="200" width="10" height="46" rx="5" fill="#38BDF8"/>' +
-    '<polygon points="340,310 460,310 430,360 370,360" fill="#F2C79B"/>' +
-    '</svg>';
+    '<polygon points="340,310 460,310 430,360 370,360" fill="#F2C79B"/>'
+  );
 
-  /* ============================================================
-     s20 · Video 360° — giro con cronómetro
-     ============================================================ */
-  st.s20 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s20 = escena(
     '<style>.ag20-r{transform-box:fill-box;transform-origin:center;animation:ag20s 8s linear infinite}@keyframes ag20s{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.ag20-t{animation:ag20t 8s linear infinite}@keyframes ag20t{from{stroke-dashoffset:339}to{stroke-dashoffset:0}}</style>' +
     piso(360) +
     '<circle cx="400" cy="260" r="120" fill="none" stroke="'+TEAL+'" stroke-width="3" stroke-dasharray="10 10" opacity=".6"/>' +
-    '<g transform="translate(400 150)">' +
-    '<g class="ag20-r"><polygon points="0,-16 26,-4 22,10 -2,8" fill="'+TEAL+'" transform="rotate(40)"/></g>' +
-    '</g>' +
+    '<g transform="translate(400 150)"><g class="ag20-r"><polygon points="0,-16 26,-4 22,10 -2,8" fill="'+TEAL+'" transform="rotate(40)"/></g></g>' +
     '<circle cx="400" cy="260" r="100" fill="none" stroke="'+AZUL+'" stroke-width="26" stroke-dasharray="2 6" opacity=".25"/>' +
     '<circle class="ag20-t" cx="400" cy="260" r="100" fill="none" stroke="'+TEAL+'" stroke-width="26" stroke-dasharray="628" stroke-dashoffset="339" transform="rotate(-90 400 260)"/>' +
-    '<text x="400" y="266" text-anchor="middle" font-family="Arial" font-size="34" font-weight="bold" fill="'+AZUL+'">360°</text>' +
-    '</svg>';
+    '<text x="400" y="266" text-anchor="middle" font-family="Arial" font-size="34" font-weight="bold" fill="'+AZUL+'">360°</text>'
+  );
 
-  /* ============================================================
-     s21 · Entrevista — técnico + cliente a 1.5 pasos
-     ============================================================ */
-  st.s21 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s21 = escena(
     '<style>.ag21-x{animation:ag21x 2s ease-in-out infinite}@keyframes ag21x{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}</style>' +
     piso(392) +
-    '<g transform="translate(120 96)">' + tecnico(0, 0, true) + '</g>' +
-    '<g class="ag21-x" transform="translate(260 96)">' + tecnico(0, 0, false) + '</g>' +
-    '<line x1="250" y1="220" x2="360" y2="220" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="6 6"/>' +
-    '<text x="305" y="200" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="'+AZUL+'">1.5 pasos</text>' +
-    '</svg>';
+    '<g transform="translate(120 60) scale(1.5)">' + tecnico(0,0,true) + '</g>' +
+    '<g class="ag21-x" transform="translate(430 60) scale(1.5)">' + tecnico(0,0,false) + '</g>' +
+    '<line x1="330" y1="300" x2="430" y2="300" stroke="'+TEAL+'" stroke-width="5" stroke-dasharray="7 7"/>' +
+    '<line x1="330" y1="288" x2="330" y2="312" stroke="'+TEAL+'" stroke-width="5" stroke-linecap="round"/>' +
+    '<line x1="430" y1="288" x2="430" y2="312" stroke="'+TEAL+'" stroke-width="5" stroke-linecap="round"/>' +
+    '<text x="380" y="282" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="'+AZUL+'">1.5 pasos</text>'
+  );
 
-  /* ============================================================
-     s22 · Preguntas 1 de 2 — bocadillos de diálogo
-     ============================================================ */
-  st.s22 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s22 = escena(
     '<style>.ag22-a{animation:ag22a 1.2s ease-in-out infinite}@keyframes ag22a{0%,100%{opacity:.25}50%{opacity:1}}</style>' +
-    BG + piso(320) + pared(220) +
-    '<g class="ag22-a"><polygon points="150,120 480,120 460,220 170,220" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<line x1="200" y1="150" x2="430" y2="150" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
-    '<line x1="200" y1="176" x2="380" y2="176" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/></g>' +
-    '<g class="ag22-a" style="animation-delay:.4s"><polygon points="150,250 500,250 480,340 170,340" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<line x1="200" y1="282" x2="440" y2="282" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
-    '<line x1="200" y1="308" x2="400" y2="308" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/></g>' +
-    '</svg>';
+    piso(392) + pared(230) +
+    '<g transform="translate(60 130) scale(1.15)">' + tecnico(0,0,false) + '</g>' +
+    '<g class="ag22-a"><polygon points="230,90 720,90 690,200 260,200 240,222 236,200 250,200" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="280" y1="124" x2="660" y2="124" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="280" y1="154" x2="600" y2="154" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/></g>' +
+    '<g class="ag22-a" style="animation-delay:.5s"><polygon points="230,230 740,230 710,350 260,350 240,372 236,350 250,350" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="280" y1="266" x2="680" y2="266" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="280" y1="296" x2="640" y2="296" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s23 · Preguntas 2 de 2 — cliente habla
-     ============================================================ */
-  st.s23 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s23 = escena(
     '<style>.ag23-a{animation:ag23a 1.1s ease-in-out infinite}@keyframes ag23a{0%,100%{opacity:.25}50%{opacity:1}}</style>' +
-    '<polygon points="0,0 800,0 800,450 0,450" fill="'+BG+'"/>' +
-    piso(392) +
-    '<g transform="translate(300 80)">' + tecnico(0, 0, false) + '</g>' +
-    '<g class="ag23-a"><polygon points="430,90 700,90 680,170 450,170" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<line x1="468" y1="120" x2="660" y2="120" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>' +
-    '<line x1="468" y1="142" x2="620" y2="142" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/></g>' +
-    '</svg>';
+    piso(392) + pared(230) +
+    '<g transform="translate(600 130) scale(1.15)">' + tecnico(0,0,false) + '</g>' +
+    '<g class="ag23-a"><polygon points="80,90 560,90 530,190 110,190 90,212 86,190 100,190" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="130" y1="122" x2="500" y2="122" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="130" y1="150" x2="440" y2="150" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/></g>'
+  );
 
-  /* ============================================================
-     s24 · Checklist — cuadro tachado
-     ============================================================ */
-  st.s24 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+  st.s24 = escena(
     '<style>.ag24-pop{animation:ag24p 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ag24p{0%,40%{opacity:0;transform:scale(.3)}55%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}</style>' +
     piso(392) + pared(240) +
     '<polygon points="150,50 650,50 650,360 150,360" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
@@ -468,20 +435,23 @@ window.AG_ESCENAS = (function(){
     '<line x1="200" y1="234" x2="590" y2="234" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>' +
     '<line x1="200" y1="276" x2="590" y2="276" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>' +
     '<line x1="200" y1="318" x2="590" y2="318" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>' +
-    '<g class="ag24-pop"><circle cx="210" cy="80" r="16" fill="'+VERDE+'"/><path d="M203 80 l5 6 l10 -13" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
-    '</svg>';
+    '<g class="ag24-pop"><circle cx="210" cy="80" r="16" fill="'+VERDE+'"/><path d="M203 80 l5 6 l10 -13" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+  );
 
-  /* ============================================================
-     s25 · Entrega — enviar como Documento
-     ============================================================ */
-  st.s25 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
-    '<style>.ag25-s{animation:ag25s 2s ease-in-out infinite}@keyframes ag25s{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}</style>' +
+  st.s25 = escena(
+    '<style>.ag25-s{animation:ag25s 2s ease-in-out infinite}@keyframes ag25s{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}.ag25-f{animation:ag25f 1.3s ease-in-out infinite}@keyframes ag25f{0%{transform:translateX(0);opacity:.3}50%{opacity:1}100%{transform:translateX(34px);opacity:.3}}</style>' +
     piso(392) + pared(240) +
-    '<g class="ag25-s">' + celular(280, 100, 1.2) + '</g>' +
-    '<polygon points="460,120 640,180 640,300 460,240" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<polygon points="500,208 600,254 600,300 500,254" fill="#BFDBFE"/>' +
-    '<line x1="480" y1="150" x2="630" y2="210" stroke="'+TEAL+'" stroke-width="6" stroke-linecap="round"/>' +
-    '</svg>';
+    '<g class="ag25-s"><g transform="translate(150 66) scale(1.05)">' + celularFoto(0,0,0.72) + '</g></g>' +
+    '<polygon points="440,120 660,120 660,330 440,330" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
+    '<polygon points="572,120 660,120 660,182" fill="#BFDBFE" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="470" y1="200" x2="628" y2="200" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="470" y1="234" x2="628" y2="234" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<line x1="470" y1="268" x2="592" y2="268" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+    '<circle cx="620" cy="300" r="20" fill="'+VERDE+'"/>' +
+    '<path d="M611 300 l7 8 l14 -16" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<g class="ag25-f"><line x1="330" y1="220" x2="420" y2="220" stroke="'+TEAL+'" stroke-width="6" stroke-dasharray="12 10"/></g>' +
+    '<polygon points="434,220 412,209 412,231" fill="'+TEAL+'"/>'
+  );
 
   return st;
 })();
@@ -833,15 +803,36 @@ window.WT_ESCENAS = (function(){
      s03 · Regla 1 — limpia el lente (celular + trapo que va y viene)
      ============================================================ */
   st.s03 = escena(
-    '<style>.wt03-r{animation:wt03r 1.6s ease-in-out infinite}@keyframes wt03r{0%,100%{transform:translate(-24px,4px)}50%{transform:translate(24px,-6px)}}' +
+    '<style>.wt03-r{animation:wt03r 1.6s ease-in-out infinite}@keyframes wt03r{0%,100%{transform:translate(-24px,6px)}50%{transform:translate(24px,-8px)}}' +
     '.wt03-s{animation:wt03s 1.6s ease-in-out infinite}@keyframes wt03s{0%,100%{opacity:0}50%{opacity:1}}</style>' +
     piso(384) +
-    celularV(150,30,1) +
-    '<g class="wt03-r"><polygon points="168,88 292,120 292,164 168,132" fill="' + TEAL + '" stroke="' + AZUL + '" stroke-width="3"/>' +
-    '<line x1="190" y1="108" x2="270" y2="140" stroke="#FFFFFF" stroke-width="5" opacity=".75" stroke-linecap="round"/>' +
-    '<line x1="190" y1="122" x2="252" y2="148" stroke="#FFFFFF" stroke-width="4" opacity=".5" stroke-linecap="round"/></g>' +
-    '<g class="wt03-s"><polygon points="236,74 244,84 236,94 228,84" fill="' + TEAL_V + '"/></g>' +
-    '<g class="wt03-s" style="animation-delay:-.8s"><polygon points="282,64 288,72 282,80 276,72" fill="' + TEAL_V + '"/></g>'
+    /* celular GRANDE de frente (cuerpo + canto lateral fino 3D + pantalla) */
+    '<g transform="translate(150 36)">' +
+    '<ellipse cx="100" cy="352" rx="78" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="200,6 214,14 214,346 200,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 200,0 214,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="200" height="340" rx="18" fill="#56739E"/>' +
+    '<rect x="11" y="11" width="178" height="318" rx="12" fill="#0F172A"/>' +
+    '<rect x="18" y="18" width="164" height="304" rx="8" fill="#EAF3FF"/>' +
+    '</g>' +
+    /* lente de la cámara, arriba de la pantalla */
+    '<circle cx="250" cy="92" r="22" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>' +
+    '<circle cx="250" cy="92" r="10" fill="#38BDF8" opacity="0.6"/>' +
+    '<circle cx="250" cy="92" r="3.5" fill="#EAF3FF"/>' +
+    /* trapo teal que frota el lente (va y viene) */
+    '<g class="wt03-r"><rect x="216" y="64" width="74" height="54" rx="16" fill="' + TEAL + '" stroke="' + AZUL + '" stroke-width="3"/>' +
+    '<line x1="230" y1="80" x2="276" y2="98" stroke="#FFFFFF" stroke-width="5" opacity="0.8" stroke-linecap="round"/>' +
+    '<line x1="230" y1="94" x2="266" y2="104" stroke="#FFFFFF" stroke-width="4" opacity="0.5" stroke-linecap="round"/></g>' +
+    /* brillos de limpieza */
+    '<g class="wt03-s"><polygon points="314,70 322,80 314,90 306,80" fill="' + TEAL_V + '"/></g>' +
+    '<g class="wt03-s" style="animation-delay:-.8s"><polygon points="330,104 336,112 330,120 324,112" fill="' + TEAL_V + '"/></g>' +
+    /* chip de la regla + nota */
+    '<g>' + check(432,88,22,VERDE,5) + '</g>' +
+    '<rect x="472" y="64" width="256" height="48" rx="24" fill="' + TEAL + '"/>' +
+    '<text x="600" y="95" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#FFFFFF">Regla 1 · Limpia el lente</text>' +
+    '<text x="600" y="150" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="' + AZUL + '">Sin huellas ni polvo</text>' +
+    '<line x1="490" y1="170" x2="710" y2="170" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>' +
+    '<text x="600" y="212" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#475569">El video sale nítido, no borroso</text>'
   );
 
   /* ============================================================
@@ -863,31 +854,43 @@ window.WT_ESCENAS = (function(){
      ============================================================ */
   st.s05 = escena(
     ST_SYS +
-    '<style>.wt05-f{transform-box:fill-box;transform-origin:center;animation:wt05f 2s ease-in-out infinite}@keyframes wt05f{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.6}}' +
-    '.wt05-t{animation:wt05t 2.6s ease-in-out infinite}@keyframes wt05t{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,-20px)}}' +
-    '.wt05-x{animation:wt04x 1s steps(2,start) infinite}@keyframes wt04x{0%{opacity:1}50%{opacity:.15}}</style>' +
-    piso(392) +
-    celularV(60,18,1.25) +
-    /* equipo dentro de la pantalla */
-    '<g transform="translate(86 84) scale(0.185)">' + sistema(0,0,1,0) + '</g>' +
-    /* cuadro de enfoque pulsante */
-    '<g class="wt05-f"><rect x="76" y="74" width="118" height="80" fill="none" stroke="' + TEAL + '" stroke-width="4" stroke-dasharray="10 7" rx="6"/>' +
-    '<circle cx="135" cy="114" r="4" fill="' + TEAL + '"/></g>' +
-    /* dedo que toca */
-    '<g class="wt05-t"><ellipse cx="222" cy="160" rx="17" ry="27" fill="#F0C9A1" transform="rotate(-22 222 160)"/>' +
-    '<ellipse cx="218" cy="142" rx="10" ry="13" fill="#E8B98D" transform="rotate(-22 218 142)"/></g>' +
-    /* mini escena A: luz de frente ✔ */
-    '<g><polygon points="408,96 632,208 632,306 408,194" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="3"/>' +
-    '<circle cx="452" cy="150" r="15" fill="#FFD166"/>' +
-    '<path d="M452 128 v-10 M435 140 l-8 -7 M469 140 l8 -7" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
-    '<g transform="translate(498 148) scale(0.24)">' + sistema(0,0,1,0) + '</g>' +
-    check(598,138,17,VERDE,4) + '</g>' +
-    /* mini escena B: sol/ventana detrás ✖ */
-    '<g transform="translate(0 134)"><polygon points="408,96 632,208 632,306 408,194" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="3"/>' +
-    '<circle cx="568" cy="214" r="16" fill="#FFD166"/>' +
-    '<path d="M568 192 v-10 M550 199 l-8 -8 M586 199 l8 -8" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
-    '<g transform="translate(492 158) scale(0.22)"><ellipse cx="205" cy="150" rx="250" ry="62" fill="#FFF3D6" opacity=".9"/>' + sistema(0,0,1,0) + '</g>' +
-    '<g class="wt05-x">' + tache(598,288,17,ROJO,5) + '</g></g>'
+    '<style>.wt05-f{animation:wt05f 2s ease-in-out infinite}@keyframes wt05f{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}' +
+    '.wt05-t{animation:wt05t 2.4s ease-in-out infinite}@keyframes wt05t{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,-20px)}}' +
+    '.wt05-r{animation:wt05r 2s ease-in-out infinite}@keyframes wt05r{0%,100%{opacity:.25}50%{opacity:.7}}</style>' +
+    piso(398) +
+    /* celular grande de frente */
+    '<g transform="translate(150 30)">' +
+    '<ellipse cx="95" cy="342" rx="72" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="190,6 204,14 204,336 190,330" fill="#3A4A63"/>' +
+    '<polygon points="0,0 190,0 204,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="190" height="330" rx="18" fill="#56739E"/>' +
+    '<rect x="11" y="11" width="168" height="308" rx="12" fill="#0F172A"/>' +
+    '<rect x="18" y="18" width="154" height="294" rx="8" fill="#EAF3FF"/>' +
+    '</g>' +
+    /* equipo (tanque + filtros) en la pantalla */
+    '<g transform="translate(150 30)">' +
+    cyl(95,58,34,118,{t:'#FFFFFF',m:'#E9EEF4',l:'#C7D2DF',st:'#B9C6D6',ribs:1}) +
+    filtro(38,128) + filtro(142,128) +
+    '</g>' +
+    /* cuadro de enfoque + dedo */
+    '<g class="wt05-f"><rect x="120" y="70" width="70" height="60" fill="none" stroke="' + TEAL + '" stroke-width="4" stroke-dasharray="10 7" rx="6"/>' +
+    '<circle cx="155" cy="100" r="4" fill="' + TEAL + '"/></g>' +
+    '<g class="wt05-t"><ellipse cx="210" cy="150" rx="17" ry="27" fill="#F0C9A1" transform="rotate(-22 210 150)"/></g>' +
+    /* tarjeta 1: luz de frente ✔ */
+    '<g><rect x="440" y="60" width="300" height="140" rx="14" fill="#FFFFFF" stroke="' + FLOOR_E + '" stroke-width="3"/>' +
+    '<circle class="wt05-r" cx="500" cy="108" r="16" fill="#FFD166"/>' +
+    '<path d="M500 84 v-12 M480 96 l-9 -9 M520 96 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<g transform="translate(556 78) scale(0.62)">' + cyl(60,10,34,100,{t:'#FFFFFF',m:'#E9EEF4',l:'#C7D2DF',st:'#B9C6D6',ribs:1}) + filtro(16,86) + '</g>' +
+    '<circle cx="620" cy="180" r="18" fill="' + VERDE + '"/>' +
+    '<path d="M612 180 l6 7 l13 -15" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    /* tarjeta 2: sol/ventana detrás ✖ */
+    '<g><rect x="440" y="250" width="300" height="140" rx="14" fill="#FFFFFF" stroke="' + FLOOR_E + '" stroke-width="3"/>' +
+    '<circle class="wt05-r" cx="680" cy="300" r="16" fill="#FFD166"/>' +
+    '<path d="M680 276 v-12 M660 288 l-9 -9 M700 288 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<rect x="600" y="290" width="56" height="38" fill="#FFF3D6" stroke="#9A3412" stroke-width="2"/>' +
+    '<g transform="translate(470 300) scale(0.62)">' + cyl(60,10,34,100,{t:'#FFFFFF',m:'#E9EEF4',l:'#C7D2DF',st:'#B9C6D6',ribs:1}) + filtro(16,86) + '</g>' +
+    '<line x1="620" y1="360" x2="646" y2="380" stroke="' + ROJO + '" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="646" y1="360" x2="620" y2="380" stroke="' + ROJO + '" stroke-width="7" stroke-linecap="round"/></g>'
   );
 
   /* ============================================================
@@ -930,19 +933,26 @@ window.WT_ESCENAS = (function(){
      ============================================================ */
   st.s08 = escena(
     '<style>.wt08-p{animation:wt08p 2.2s ease-in-out infinite}@keyframes wt08p{0%,100%{opacity:.9}50%{opacity:.25}}</style>' +
-    piso(300) + pared(224) +
-    '<g class="wt08-p">' +
-    '<polygon points="300,140 480,230 390,276 210,186" fill="' + TEAL + '" fill-opacity="0.06" stroke="' + TEAL + '" stroke-width="3.5" stroke-dasharray="14 12"/>' +
-    '<line x1="300" y1="140" x2="300" y2="292" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="480" y1="230" x2="480" y2="382" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="390" y1="276" x2="390" y2="428" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="210" y1="186" x2="210" y2="338" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="300" y1="292" x2="480" y2="382" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="300" y1="292" x2="210" y2="338" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
-    '<line x1="480" y1="382" x2="390" y2="428" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="14 12"/>' +
+    piso(310) + pared(230) +
+    /* hueco punteado (dashed teal) donde irá el equipo: base en el piso
+       + silueta punteada del tanque y del gabinete de ósmosis */
+    '<g class="wt08-p" fill="none" stroke="' + TEAL + '" stroke-width="3" stroke-dasharray="13 10">' +
+    '<polygon points="240,318 430,400 340,442 150,360"/>' +
+    '<ellipse cx="300" cy="150" rx="52" ry="26"/>' +
+    '<line x1="248" y1="150" x2="248" y2="292"/>' +
+    '<line x1="352" y1="150" x2="352" y2="292"/>' +
+    '<path d="M248 292 A52 26 0 0 0 352 292"/>' +
+    '<polygon points="352,240 436,282 436,400 352,358"/>' +
+    '<polygon points="436,282 462,269 462,387 436,400"/>' +
     '</g>' +
-    '<polygon points="130,262 158,274 158,262 158,250" fill="' + TEAL + '"/>' +
-    '<polygon points="560,330 532,318 532,330 532,342" fill="' + TEAL + '"/>'
+    /* chip indicador */
+    '<rect x="290" y="56" width="220" height="46" rx="23" fill="' + TEAL + '"/>' +
+    '<text x="400" y="86" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#FFFFFF">AQUÍ VA EL EQUIPO</text>' +
+    /* técnico de pie (≈46% de la altura del panel) mirando el hueco */
+    '<g>' + persona(560,150,{}) + '</g>' +
+    /* flecha del técnico hacia el hueco */
+    '<line x1="522" y1="266" x2="474" y2="292" stroke="' + TEAL + '" stroke-width="5" stroke-dasharray="10 8"/>' +
+    '<polygon points="460,298 482,282 480,306" fill="' + TEAL + '"/>'
   );
 
   /* ============================================================
@@ -951,25 +961,66 @@ window.WT_ESCENAS = (function(){
   st.s09 = escena(
     '<style>.wt09-a{animation:wt09a 2.4s ease-in-out infinite}@keyframes wt09a{0%,100%{opacity:1}50%{opacity:.12}}' +
     '.wt09-b{animation:wt09b 2.4s ease-in-out infinite}@keyframes wt09b{0%,100%{opacity:.12}50%{opacity:1}}</style>' +
-    piso(340) + pared(240) +
-    '<polygon points="60,64 340,204 340,330 60,190" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="4"/>' +
-    '<g transform="translate(96 116) skewY(26.565)">' +
-    '<rect x="0" y="0" width="180" height="150" fill="' + WALL_C + '"/>' +
-    '<rect x="14" y="14" width="46" height="70" fill="#BFDBFE" stroke="#94A3B8" stroke-width="2"/>' +
-    '<rect x="76" y="14" width="46" height="70" fill="#BFDBFE" stroke="#94A3B8" stroke-width="2"/>' +
-    '<rect x="122" y="66" width="48" height="84" fill="#B9C4D2" stroke="#94A3B8" stroke-width="2"/>' +
-    '<circle cx="130" cy="110" r="3.5" fill="#334155"/>' +
+    piso(392) +
+    /* celular GRANDE de frente (lo que el técnico VE en su pantalla) */
+    '<g transform="translate(150 30)">' +
+    '<ellipse cx="100" cy="348" rx="78" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="200,6 214,14 214,346 200,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 200,0 214,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="200" height="340" rx="18" fill="#56739E"/>' +
+    '<rect x="11" y="11" width="178" height="318" rx="12" fill="#0F172A"/>' +
+    '<rect x="18" y="18" width="164" height="304" rx="8" fill="#DCEBFF"/>' +
     '</g>' +
-    check(96,96,18,VERDE,4) +
-    '<polygon points="440,64 720,204 720,330 440,190" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="4" opacity=".65"/>' +
-    '<g transform="translate(476 116) skewY(26.565)" opacity=".8">' +
-    '<rect x="0" y="0" width="180" height="150" fill="' + WALL_C + '"/>' +
-    '<rect x="30" y="16" width="52" height="118" fill="#B9C4D2" stroke="#94A3B8" stroke-width="2"/>' +
-    '<circle cx="40" cy="76" r="3.5" fill="#334155"/>' +
-    '<rect x="100" y="20" width="60" height="52" fill="#BFDBFE" stroke="#94A3B8" stroke-width="2"/>' +
+    /* TOMA 1 · fachada de frente: pared + toldo rayado + puerta + ventana */
+    '<g class="wt09-a">' +
+    '<rect x="168" y="118" width="164" height="184" fill="#F1F5F9"/>' +
+    '<rect x="168" y="302" width="164" height="50" fill="' + FLOOR_C + '"/>' +
+    '<rect x="168" y="118" width="28" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="196" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<rect x="223" y="118" width="27" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="250" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<rect x="277" y="118" width="28" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="305" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<polygon points="168,152 196,152 182,164" fill="' + ROJO + '"/>' +
+    '<polygon points="196,152 223,152 209,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="223,152 250,152 236,164" fill="' + ROJO + '"/>' +
+    '<polygon points="250,152 277,152 263,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="277,152 305,152 291,164" fill="' + ROJO + '"/>' +
+    '<polygon points="305,152 332,152 318,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<rect x="182" y="212" width="50" height="56" fill="#BFDBFE" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="207" y1="212" x2="207" y2="268" stroke="#94A3B8" stroke-width="1.5"/>' +
+    '<line x1="182" y1="240" x2="232" y2="240" stroke="#94A3B8" stroke-width="1.5"/>' +
+    '<rect x="252" y="208" width="54" height="94" fill="#B9C4D2" stroke="#94A3B8" stroke-width="2"/>' +
+    '<circle cx="262" cy="256" r="3.2" fill="#334155"/>' +
     '</g>' +
-    '<g class="wt09-a"><polygon points="110,150 280,236 280,290 110,204" fill="' + TEAL + '" opacity=".35"/></g>' +
-    '<g class="wt09-b"><polygon points="490,150 660,236 660,290 490,204" fill="' + TEAL + '" opacity=".35"/></g>'
+    /* TOMA 2 · fachada 3/4 (se ve la pared lateral) */
+    '<g class="wt09-b">' +
+    '<polygon points="300,118 332,106 332,290 300,302" fill="#E2E8F0"/>' +
+    '<polygon points="306,214 326,204 326,282 306,292" fill="#AEBDCB" stroke="#94A3B8" stroke-width="1.5"/>' +
+    '<rect x="168" y="118" width="132" height="184" fill="#F1F5F9"/>' +
+    '<rect x="168" y="302" width="164" height="50" fill="' + FLOOR_C + '"/>' +
+    '<rect x="168" y="118" width="27" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="195" y="118" width="26" height="34" fill="#FFFFFF"/>' +
+    '<rect x="221" y="118" width="26" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="247" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<rect x="274" y="118" width="26" height="34" fill="' + ROJO + '"/>' +
+    '<polygon points="168,152 195,152 181,164" fill="' + ROJO + '"/>' +
+    '<polygon points="195,152 221,152 208,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="221,152 247,152 234,164" fill="' + ROJO + '"/>' +
+    '<polygon points="247,152 274,152 260,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="274,152 300,152 287,164" fill="' + ROJO + '"/>' +
+    '<rect x="232" y="208" width="54" height="94" fill="#B9C4D2" stroke="#94A3B8" stroke-width="2"/>' +
+    '<circle cx="242" cy="256" r="3.2" fill="#334155"/>' +
+    '</g>' +
+    /* chip + insignias 1 y 2 (cuántas tomas) */
+    '<rect x="470" y="64" width="256" height="48" rx="24" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="3"/>' +
+    '<text x="598" y="95" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="bold" fill="' + AZUL + '">Fachada · 2 tomas</text>' +
+    '<g class="wt09-a"><circle cx="450" cy="318" r="28" fill="' + AZUL + '"/>' +
+    '<text x="450" y="329" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">1</text></g>' +
+    '<g class="wt09-b"><circle cx="540" cy="318" r="28" fill="' + AZUL + '"/>' +
+    '<text x="540" y="329" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">2</text></g>' +
+    '<text x="450" y="374" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="bold" fill="#475569">de frente</text>' +
+    '<text x="540" y="374" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="bold" fill="#475569">de lado</text>'
   );
 
   /* ============================================================
@@ -978,25 +1029,79 @@ window.WT_ESCENAS = (function(){
   st.s10 = escena(
     '<style>.wt10-a{animation:wt10a 2.4s ease-in-out infinite}@keyframes wt10a{0%,100%{opacity:1}50%{opacity:.12}}' +
     '.wt10-b{animation:wt10b 2.4s ease-in-out infinite}@keyframes wt10b{0%,100%{opacity:.12}50%{opacity:1}}</style>' +
-    piso(330) + pared(230) +
-    '<polygon points="120,58 420,208 420,340 120,190" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="4"/>' +
-    '<g transform="translate(160 112) skewY(26.565)">' +
-    '<rect x="0" y="0" width="200" height="160" fill="' + WALL_C + '"/>' +
-    '<rect x="10" y="10" width="84" height="140" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>' +
-    '<rect x="102" y="10" width="84" height="140" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>' +
-    '<line x1="52" y1="10" x2="52" y2="150" stroke="#94A3B8" stroke-width="2"/>' +
-    '<line x1="144" y1="10" x2="144" y2="150" stroke="#94A3B8" stroke-width="2"/>' +
-    '<circle cx="86" cy="82" r="4" fill="#334155"/><circle cx="178" cy="82" r="4" fill="#334155"/>' +
+    piso(392) +
+    /* celular GRANDE de frente (lo que el técnico VE en su pantalla) */
+    '<g transform="translate(150 30)">' +
+    '<ellipse cx="100" cy="348" rx="78" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="200,6 214,14 214,346 200,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 200,0 214,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="200" height="340" rx="18" fill="#56739E"/>' +
+    '<rect x="11" y="11" width="178" height="318" rx="12" fill="#0F172A"/>' +
+    '<rect x="18" y="18" width="164" height="304" rx="8" fill="#DCEBFF"/>' +
     '</g>' +
-    '<polygon points="470,40 730,170 730,340 470,210" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="4" opacity=".65"/>' +
-    '<g transform="translate(508 104) skewY(26.565)" opacity=".8">' +
-    '<rect x="0" y="0" width="160" height="164" fill="' + WALL_C + '"/>' +
-    '<rect x="12" y="12" width="136" height="140" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>' +
-    '<line x1="80" y1="12" x2="80" y2="152" stroke="#94A3B8" stroke-width="2"/>' +
-    '<circle cx="70" cy="84" r="4" fill="#334155"/><circle cx="90" cy="84" r="4" fill="#334155"/>' +
+    /* TOMA 1 · fachada cerrada: toldo rayado + persiana bajada con candado */
+    '<g class="wt10-a">' +
+    '<rect x="168" y="118" width="164" height="184" fill="#F1F5F9"/>' +
+    '<rect x="168" y="302" width="164" height="50" fill="' + FLOOR_C + '"/>' +
+    '<rect x="168" y="118" width="28" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="196" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<rect x="223" y="118" width="27" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="250" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<rect x="277" y="118" width="28" height="34" fill="' + ROJO + '"/>' +
+    '<rect x="305" y="118" width="27" height="34" fill="#FFFFFF"/>' +
+    '<polygon points="168,152 196,152 182,164" fill="' + ROJO + '"/>' +
+    '<polygon points="196,152 223,152 209,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="223,152 250,152 236,164" fill="' + ROJO + '"/>' +
+    '<polygon points="250,152 277,152 263,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<polygon points="277,152 305,152 291,164" fill="' + ROJO + '"/>' +
+    '<polygon points="305,152 332,152 318,164" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>' +
+    '<rect x="182" y="212" width="36" height="48" fill="#BFDBFE" stroke="#94A3B8" stroke-width="2"/>' +
+    '<rect x="228" y="198" width="86" height="104" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="212" x2="310" y2="212" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="226" x2="310" y2="226" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="240" x2="310" y2="240" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="254" x2="310" y2="254" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="268" x2="310" y2="268" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="232" y1="282" x2="310" y2="282" stroke="#94A3B8" stroke-width="2"/>' +
+    '<rect x="228" y="292" width="86" height="10" fill="#94A3B8"/>' +
+    '<path d="M264 266 v-7 a7 7 0 0 1 14 0 v7" fill="none" stroke="#334155" stroke-width="3"/>' +
+    '<rect x="260" y="266" width="22" height="18" rx="3" fill="#64748B" stroke="#334155" stroke-width="2"/>' +
     '</g>' +
-    '<g class="wt10-a"><polygon points="170,150 360,246 360,300 170,204" fill="' + TEAL + '" opacity=".4"/></g>' +
-    '<g class="wt10-b"><polygon points="510,150 660,226 660,286 510,210" fill="' + TEAL + '" opacity=".4"/></g>'
+    /* TOMA 2 · primer plano de la persiana cerrada con candado */
+    '<g class="wt10-b">' +
+    '<rect x="168" y="48" width="55" height="42" fill="' + ROJO + '"/>' +
+    '<rect x="223" y="48" width="55" height="42" fill="#FFFFFF"/>' +
+    '<rect x="278" y="48" width="54" height="42" fill="' + ROJO + '"/>' +
+    '<rect x="184" y="90" width="132" height="214" fill="#CBD5E1" stroke="#64748B" stroke-width="2.5"/>' +
+    '<line x1="188" y1="106" x2="312" y2="106" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="124" x2="312" y2="124" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="142" x2="312" y2="142" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="160" x2="312" y2="160" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="178" x2="312" y2="178" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="196" x2="312" y2="196" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="214" x2="312" y2="214" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="232" x2="312" y2="232" stroke="#94A3B8" stroke-width="2"/>' +
+    '<line x1="188" y1="270" x2="312" y2="270" stroke="#94A3B8" stroke-width="2"/>' +
+    '<rect x="184" y="288" width="132" height="16" fill="#94A3B8"/>' +
+    '<rect x="168" y="304" width="164" height="48" fill="' + FLOOR_C + '"/>' +
+    '<path d="M238 238 v-16 a12 12 0 0 1 24 0 v16" fill="none" stroke="#334155" stroke-width="4.5"/>' +
+    '<rect x="232" y="238" width="36" height="30" rx="5" fill="#64748B" stroke="#334155" stroke-width="2.5"/>' +
+    '<circle cx="250" cy="252" r="3.5" fill="#1E293B"/>' +
+    /* corchetes de enfoque sobre el candado */
+    '<path d="M216 232 V210 H238" fill="none" stroke="' + TEAL + '" stroke-width="4"/>' +
+    '<path d="M264 210 H286 V232" fill="none" stroke="' + TEAL + '" stroke-width="4"/>' +
+    '<path d="M286 260 V282 H264" fill="none" stroke="' + TEAL + '" stroke-width="4"/>' +
+    '<path d="M238 282 H216 V260" fill="none" stroke="' + TEAL + '" stroke-width="4"/>' +
+    '</g>' +
+    /* chip + insignias 1 y 2 (cuántas tomas) */
+    '<rect x="470" y="64" width="256" height="48" rx="24" fill="#FFFFFF" stroke="' + AZUL + '" stroke-width="3"/>' +
+    '<text x="598" y="95" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="bold" fill="' + AZUL + '">Cerrada · 2 tomas</text>' +
+    '<g class="wt10-a"><circle cx="450" cy="318" r="28" fill="' + AZUL + '"/>' +
+    '<text x="450" y="329" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">1</text></g>' +
+    '<g class="wt10-b"><circle cx="540" cy="318" r="28" fill="' + AZUL + '"/>' +
+    '<text x="540" y="329" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">2</text></g>' +
+    '<text x="450" y="374" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="bold" fill="#475569">completa</text>' +
+    '<text x="540" y="374" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="bold" fill="#475569">candado</text>'
   );
 
   /* ============================================================
@@ -1546,14 +1651,31 @@ window.ICE_ESCENAS = (function(){
      s03 · Regla 1 — limpia el lente (celular + trapo)
      ============================================================ */
   st.s03 = escena(
-    style('.is03-r{animation:is03r 1.5s ease-in-out infinite alternate}@keyframes is03r{0%{transform:translate(-34px,-8px)}100%{transform:translate(30px,10px)}}' +
-          '.is03-s{animation:is03s 1.5s ease-in-out infinite}@keyframes is03s{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}') +
-    piso(396) +
-    '<g transform="translate(330 58)">' + celular(0,0,2.1) + '</g>' +
-    '<g class="is03-r"><polygon points="360,168 452,202 452,236 360,202" fill="'+TEAL+'" stroke="'+AZUL+'" stroke-width="3"/>' +
-    '<line x1="376" y1="184" x2="436" y2="212" stroke="#FFFFFF" stroke-width="4" opacity="0.7"/></g>' +
-    '<g class="is03-s"><polygon points="388,150 398,160 388,166 378,160" fill="'+TEAL_V+'"/></g>' +
-    '<g class="is03-s" style="animation-delay:.7s"><polygon points="420,250 430,260 420,266 410,260" fill="'+TEAL_V+'"/></g>'
+    style('.is03-r{transform-box:fill-box;transform-origin:center;animation:is03r 1.6s ease-in-out infinite alternate}@keyframes is03r{0%{transform:translate(-24px,-8px) rotate(-10deg)}100%{transform:translate(24px,10px) rotate(8deg)}}' +
+          '.is03-s{animation:is03s 1.6s ease-in-out infinite}@keyframes is03s{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}') +
+    piso(400) +
+    chip(52,32,132,'REGLA 1',AZUL) +
+    /* celular grande de frente con lente visible */
+    '<g transform="translate(268 30)">' +
+    '<ellipse cx="128" cy="402" rx="100" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="250,0 264,8 264,398 250,390" fill="#3A4A63"/>' +
+    '<polygon points="0,0 250,0 264,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="250" height="390" rx="22" fill="#56739E"/>' +
+    '<rect x="12" y="12" width="226" height="366" rx="14" fill="#0F172A"/>' +
+    '<rect x="20" y="20" width="210" height="350" rx="8" fill="#EAF3FF"/>' +
+    '<circle cx="125" cy="140" r="46" fill="#0F172A"/>' +
+    '<circle cx="125" cy="140" r="30" fill="#22344E"/>' +
+    '<circle cx="112" cy="126" r="8" fill="#EAF3FF" opacity="0.85"/>' +
+    esquinas(60,76,130,130,TEAL) +
+    '</g>' +
+    /* trapo teal frotando el lente */
+    '<g class="is03-r"><g transform="translate(390 166)">' +
+    '<rect x="-36" y="-21" width="72" height="42" rx="13" fill="'+TEAL+'" stroke="'+AZUL+'" stroke-width="3"/>' +
+    '<line x1="-18" y1="-9" x2="20" y2="10" stroke="#FFFFFF" stroke-width="5" opacity="0.75" stroke-linecap="round"/>' +
+    '<polygon points="32,10 56,22 48,33 26,22" fill="'+TEAL_V+'"/>' +
+    '</g></g>' +
+    '<g class="is03-s"><polygon points="338,116 348,126 338,132 328,126" fill="'+TEAL_V+'"/></g>' +
+    '<g class="is03-s" style="animation-delay:.8s"><polygon points="448,226 458,236 448,242 438,236" fill="'+TEAL_V+'"/></g>'
   );
 
   /* ============================================================
@@ -1576,28 +1698,40 @@ window.ICE_ESCENAS = (function(){
      con el equipo dentro + cuadro de enfoque + 2 mini escenas)
      ============================================================ */
   st.s05 = escena(
-    style('.is05-f{animation:is05f 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes is05f{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.07);opacity:1}}' +
-          '.is05-t{animation:is05t 2.4s ease-in-out infinite}@keyframes is05t{0%,100%{transform:translate(64px,84px)}50%{transform:translate(0,0)}}' +
+    style('.is05-f{animation:is05f 2s ease-in-out infinite}@keyframes is05f{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}' +
+          '.is05-t{animation:is05t 2.4s ease-in-out infinite}@keyframes is05t{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,-20px)}}' +
           '.is05-r{animation:is05r 2s ease-in-out infinite}@keyframes is05r{0%,100%{opacity:.25}50%{opacity:.7}}') +
     piso(398) +
-    '<g transform="translate(150 40)">' + celular(0,0,2.4) + '</g>' +
-    fabEn(226,205,0.24,{}) +
-    '<g class="is05-f"><rect x="192" y="170" width="70" height="62" fill="none" stroke="'+TEAL+'" stroke-width="4" rx="4"/>' +
-    '<circle cx="227" cy="201" r="4" fill="'+TEAL+'"/></g>' +
-    '<g class="is05-t"><ellipse cx="330" cy="310" rx="17" ry="27" fill="#F0C9A1" transform="rotate(-22 330 310)"/></g>' +
-    /* mini escena 1: luz de frente ✔ */
-    '<rect x="540" y="56" width="220" height="150" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
-    '<circle class="is05-r" cx="576" cy="96" r="13" fill="#FFD166"/>' +
-    '<path d="M576 76 v-10 M558 88 l-8 -8 M594 88 l8 -8" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
-    fabEn(650,140,0.20,{}) +
-    '<path d="M556 182 l8 9 l16 -18" stroke="'+VERDE+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-    /* mini escena 2: sol/ventana detrás ✖ */
-    '<rect x="540" y="246" width="220" height="150" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
-    '<circle class="is05-r" cx="716" cy="290" r="14" fill="#FFD166"/>' +
-    '<rect x="668" y="282" width="52" height="34" fill="#FFF3D6" stroke="#9A3412" stroke-width="2"/>' +
-    fabEn(614,360,0.20,{}) +
-    '<line x1="560" y1="366" x2="584" y2="386" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/>' +
-    '<line x1="584" y1="366" x2="560" y2="386" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/>'
+    /* celular grande de frente */
+    '<g transform="translate(150 30)">' +
+    '<ellipse cx="95" cy="342" rx="72" ry="16" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="190,6 204,14 204,336 190,330" fill="#3A4A63"/>' +
+    '<polygon points="0,0 190,0 204,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="190" height="330" rx="18" fill="#56739E"/>' +
+    '<rect x="11" y="11" width="168" height="308" rx="12" fill="#0F172A"/>' +
+    '<rect x="18" y="18" width="154" height="294" rx="8" fill="#EAF3FF"/>' +
+    '</g>' +
+    /* fabricadora dentro de la pantalla */
+    '<g transform="translate(95 160)">' + fabEn(0,0,0.42,{}) + '</g>' +
+    /* cuadro de enfoque + dedo */
+    '<g class="is05-f"><rect x="120" y="70" width="70" height="60" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="10 7" rx="6"/>' +
+    '<circle cx="155" cy="100" r="4" fill="'+TEAL+'"/></g>' +
+    '<g class="is05-t"><ellipse cx="210" cy="150" rx="17" ry="27" fill="#F0C9A1" transform="rotate(-22 210 150)"/></g>' +
+    /* tarjeta 1: luz de frente ✔ */
+    '<g><rect x="440" y="60" width="300" height="140" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
+    '<circle class="is05-r" cx="500" cy="108" r="16" fill="#FFD166"/>' +
+    '<path d="M500 84 v-12 M480 96 l-9 -9 M520 96 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<g transform="translate(588 104)">' + fabEn(0,0,0.26,{}) + '</g>' +
+    '<circle cx="620" cy="180" r="18" fill="'+VERDE+'"/>' +
+    '<path d="M612 180 l6 7 l13 -15" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    /* tarjeta 2: sol/ventana detrás ✖ */
+    '<g><rect x="440" y="250" width="300" height="140" rx="14" fill="#FFFFFF" stroke="'+FLOOR_E+'" stroke-width="3"/>' +
+    '<circle class="is05-r" cx="680" cy="300" r="16" fill="#FFD166"/>' +
+    '<path d="M680 276 v-12 M660 288 l-9 -9 M700 288 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<rect x="600" y="290" width="56" height="38" fill="#FFF3D6" stroke="#9A3412" stroke-width="2"/>' +
+    '<g transform="translate(500 314)">' + fabEn(0,0,0.26,{}) + '</g>' +
+    '<line x1="620" y1="360" x2="646" y2="380" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="646" y1="360" x2="620" y2="380" stroke="'+ROJO+'" stroke-width="7" stroke-linecap="round"/></g>'
   );
 
   /* ============================================================
@@ -1639,17 +1773,19 @@ window.ICE_ESCENAS = (function(){
      s08 · FASE ANTES — lugar vacío con placeholder pulsante
      ============================================================ */
   st.s08 = escena(
-    style('.is08-p{animation:is08p 2s ease-in-out infinite}@keyframes is08p{0%,100%{opacity:.25}50%{opacity:1}}') +
-    piso(330) + pared(230) +
-    '<g class="is08-p">' +
-    '<polygon points="300,110 510,215 510,375 300,270" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="14 12"/>' +
-    '<polygon points="316,88 420,140 420,208 316,156" fill="none" stroke="'+TEAL+'" stroke-width="3.5" stroke-dasharray="10 9"/>' +
+    style('.is08-p{animation:is08p 2s ease-in-out infinite}@keyframes is08p{0%,100%{opacity:.25}50%{opacity:1}}' +
+          '.is08-a{animation:is08a 1.6s ease-in-out infinite}@keyframes is08a{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(10px)}}') +
+    piso(360) + pared(250) +
+    /* hueco punteado donde irá la fabricadora (cuerpo + cabeza) */
+    '<g class="is08-p" fill="none" stroke="'+TEAL+'" stroke-width="4" stroke-dasharray="13 11" stroke-linejoin="round">' +
+    '<polygon points="230,220 450,330 550,280 550,430 330,320 230,370"/>' +
+    '<polygon points="260,135 440,235 530,180 530,280 350,190 260,235"/>' +
     '</g>' +
-    '<g class="is08-p"><line x1="180" y1="242" x2="252" y2="242" stroke="'+TEAL+'" stroke-width="5" stroke-linecap="round"/>' +
-    '<polygon points="264,242 246,234 246,250" fill="'+TEAL+'"/>' +
-    '<line x1="636" y1="242" x2="564" y2="242" stroke="'+TEAL+'" stroke-width="5" stroke-linecap="round"/>' +
-    '<polygon points="552,242 570,234 570,250" fill="'+TEAL+'"/></g>' +
-    chip(336,26,128,'ANTES',AZUL)
+    /* técnico de pie (53% de la altura del panel) */
+    '<g transform="translate(56 186) scale(1.15)">' + tecnico(0,0,true) + '</g>' +
+    '<g class="is08-a"><line x1="690" y1="320" x2="600" y2="320" stroke="'+TEAL+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="586,320 608,310 608,330" fill="'+TEAL+'"/></g>' +
+    chip(600,30,140,'ANTES',AZUL)
   );
 
   /* ============================================================
@@ -1657,14 +1793,45 @@ window.ICE_ESCENAS = (function(){
      ============================================================ */
   st.s09 = escena(
     style('.is09-a{animation:is09a 2.4s ease-in-out infinite}@keyframes is09a{0%,100%{opacity:1}50%{opacity:.15}}' +
-          '.is09-b{animation:is09b 2.4s ease-in-out infinite}@keyframes is09b{0%,100%{opacity:.15}50%{opacity:1}}') +
-    piso(350) +
-    '<polygon points="110,84 560,306 560,452 110,230" fill="'+WALL_C+'" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<polygon points="110,84 190,46 640,268 560,306" fill="'+WALL_E+'" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<polygon points="300,190 420,250 420,420 300,360" fill="'+OSC3+'"/>' +
-    '<polygon points="420,250 470,275 470,432 420,420" fill="'+TEAL+'" opacity="0.5"/>' +
-    '<g class="is09-a"><rect x="130" y="130" width="180" height="130" fill="#FFFFFF" opacity="0.5"/>' + esquinas(140,140,160,110,TEAL) + '</g>' +
-    '<g class="is09-b"><rect x="480" y="330" width="180" height="110" fill="#FFFFFF" opacity="0.5"/>' + esquinas(490,340,160,90,TEAL) + '</g>'
+          '.is09-b{animation:is09b 2.4s ease-in-out infinite}@keyframes is09b{0%,100%{opacity:.15}50%{opacity:1}}' +
+          '.is09-s{animation:is09s 2s ease-in-out infinite}@keyframes is09s{0%,100%{opacity:.35}50%{opacity:1}}') +
+    piso(386) +
+    chip(560,44,128,'2 FOTOS',AZUL) +
+    /* celular grande de frente con la fachada (puerta abierta) en pantalla */
+    '<g transform="translate(140 42)">' +
+    '<ellipse cx="106" cy="352" rx="92" ry="15" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="210,0 224,8 224,348 210,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 210,0 224,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="210" height="340" rx="20" fill="#56739E"/>' +
+    '<rect x="12" y="12" width="186" height="316" rx="12" fill="#0F172A"/>' +
+    '<rect x="20" y="20" width="170" height="300" rx="8" fill="#EAF3FF"/>' +
+    '<rect x="26" y="102" width="158" height="190" fill="#E7ECF3" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="30" y="48" width="150" height="28" rx="5" fill="'+AZUL+'"/>' +
+    '<text x="105" y="67" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#FFFFFF">ICE SUPPLY</text>' +
+    '<rect x="24" y="76" width="162" height="24" fill="'+TEAL+'"/>' +
+    '<rect x="36" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="60" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="84" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="108" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="132" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="156" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="84" y="150" width="66" height="118" fill="#22344E"/>' +
+    '<polygon points="150,150 176,140 176,258 150,268" fill="#7E9CD4" stroke="'+AZUL+'" stroke-width="2"/>' +
+    '<circle cx="166" cy="206" r="3.5" fill="#0F172A"/>' +
+    '<rect x="36" y="160" width="34" height="46" fill="'+HIELO+'" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="36" y="222" width="34" height="46" fill="'+HIELO+'" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="20" y="292" width="170" height="28" fill="'+FLOOR_C+'"/>' +
+    '</g>' +
+    /* tomas 1 y 2 */
+    '<g class="is09-a"><circle cx="520" cy="170" r="34" fill="'+AZUL_V+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="520" y="181" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">1</text>' +
+    '<line x1="482" y1="178" x2="404" y2="192" stroke="'+AZUL_V+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="392,194 414,182 416,202" fill="'+AZUL_V+'"/></g>' +
+    '<g class="is09-b"><circle cx="620" cy="286" r="34" fill="'+TEAL+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="620" y="297" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">2</text>' +
+    '<line x1="588" y1="272" x2="416" y2="248" stroke="'+TEAL+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="404,250 426,238 428,258" fill="'+TEAL+'"/></g>' +
+    '<g class="is09-s"><circle cx="700" cy="150" r="7" fill="'+TEAL_V+'"/><circle cx="744" cy="360" r="6" fill="'+TEAL+'"/></g>'
   );
 
   /* ============================================================
@@ -1672,15 +1839,46 @@ window.ICE_ESCENAS = (function(){
      ============================================================ */
   st.s10 = escena(
     style('.is10-a{animation:is10a 2.4s ease-in-out infinite}@keyframes is10a{0%,100%{opacity:1}50%{opacity:.15}}' +
-          '.is10-b{animation:is10b 2.4s ease-in-out infinite}@keyframes is10b{0%,100%{opacity:.15}50%{opacity:1}}') +
-    piso(350) +
-    '<polygon points="200,70 620,276 620,430 200,224" fill="'+WALL_C+'" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<polygon points="200,70 270,36 690,242 620,276" fill="'+WALL_E+'" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<polygon points="320,160 500,250 500,420 320,330" fill="#F5F8FC" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<line x1="410" y1="205" x2="410" y2="375" stroke="#C9D4E3" stroke-width="3"/>' +
-    '<circle cx="396" cy="268" r="6" fill="#64748B"/><circle cx="424" cy="282" r="6" fill="#64748B"/>' +
-    '<g class="is10-a"><rect x="70" y="120" width="180" height="130" fill="#FFFFFF" opacity="0.5"/>' + esquinas(80,130,160,110,TEAL) + '</g>' +
-    '<g class="is10-b"><rect x="560" y="90" width="180" height="120" fill="#FFFFFF" opacity="0.5"/>' + esquinas(570,100,160,100,TEAL) + '</g>'
+          '.is10-b{animation:is10b 2.4s ease-in-out infinite}@keyframes is10b{0%,100%{opacity:.15}50%{opacity:1}}' +
+          '.is10-s{animation:is10s 2s ease-in-out infinite}@keyframes is10s{0%,100%{opacity:.35}50%{opacity:1}}') +
+    piso(386) +
+    chip(60,44,128,'2 FOTOS',AZUL) +
+    /* tomas 1 y 2 apuntando al celular */
+    '<g class="is10-a"><circle cx="250" cy="160" r="34" fill="'+AZUL_V+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="250" y="171" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">1</text>' +
+    '<line x1="286" y1="168" x2="404" y2="190" stroke="'+AZUL_V+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="418,192 398,180 396,200" fill="'+AZUL_V+'"/></g>' +
+    '<g class="is10-b"><circle cx="180" cy="290" r="34" fill="'+TEAL+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="180" y="301" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">2</text>' +
+    '<line x1="218" y1="278" x2="404" y2="250" stroke="'+TEAL+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="418,252 398,240 396,260" fill="'+TEAL+'"/></g>' +
+    /* celular grande de frente con la fachada (puerta cerrada) en pantalla */
+    '<g transform="translate(446 42)">' +
+    '<ellipse cx="106" cy="352" rx="92" ry="15" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="210,0 224,8 224,348 210,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 210,0 224,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="210" height="340" rx="20" fill="#56739E"/>' +
+    '<rect x="12" y="12" width="186" height="316" rx="12" fill="#0F172A"/>' +
+    '<rect x="20" y="20" width="170" height="300" rx="8" fill="#EAF3FF"/>' +
+    '<rect x="26" y="102" width="158" height="190" fill="#E7ECF3" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="30" y="48" width="150" height="28" rx="5" fill="'+AZUL+'"/>' +
+    '<text x="105" y="67" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#FFFFFF">ICE SUPPLY</text>' +
+    '<rect x="24" y="76" width="162" height="24" fill="'+TEAL+'"/>' +
+    '<rect x="36" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="60" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="84" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="108" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="132" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="156" y="76" width="12" height="24" fill="#FFFFFF"/>' +
+    '<rect x="84" y="150" width="66" height="118" fill="#7E9CD4" stroke="'+AZUL+'" stroke-width="2"/>' +
+    '<rect x="94" y="200" width="46" height="9" rx="4" fill="#0F172A"/>' +
+    '<circle cx="140" cy="226" r="4" fill="#0F172A"/>' +
+    '<rect x="94" y="246" width="46" height="12" fill="#56739E"/>' +
+    '<rect x="36" y="160" width="34" height="46" fill="'+HIELO+'" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="36" y="222" width="34" height="46" fill="'+HIELO+'" stroke="#C9D4E3" stroke-width="2"/>' +
+    '<rect x="20" y="292" width="170" height="28" fill="'+FLOOR_C+'"/>' +
+    '</g>' +
+    '<g class="is10-s"><circle cx="80" cy="150" r="7" fill="'+TEAL_V+'"/><circle cx="52" cy="360" r="6" fill="'+TEAL+'"/></g>'
   );
 
   /* ============================================================
@@ -1707,13 +1905,36 @@ window.ICE_ESCENAS = (function(){
   st.s12 = escena(
     style('.is12-a{animation:is12a 2.4s ease-in-out infinite}@keyframes is12a{0%,100%{opacity:1}50%{opacity:.15}}' +
           '.is12-b{animation:is12b 2.4s ease-in-out infinite}@keyframes is12b{0%,100%{opacity:.15}50%{opacity:1}}' +
-          '.is12-l{animation:is12l 1.8s ease-in-out infinite}@keyframes is12l{0%,100%{opacity:.4}50%{opacity:1}}') +
-    piso(330) + pared(240) +
-    fabEn(210,248,0.46,{}) +
-    '<g class="is12-a"><rect x="400" y="90" width="180" height="130" fill="#FFFFFF" opacity="0.5"/>' + esquinas(410,100,160,110,TEAL) + '</g>' +
-    '<g class="is12-b"><rect x="560" y="260" width="180" height="120" fill="#FFFFFF" opacity="0.5"/>' + esquinas(570,270,160,100,TEAL) + '</g>' +
-    '<g class="is12-l"><circle cx="700" cy="70" r="15" fill="#FFD166"/>' +
-    '<path d="M700 50 v-12 M682 62 l-9 -9 M718 62 l9 -9" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/></g>'
+          '.is12-l{animation:is12l 1.8s ease-in-out infinite}@keyframes is12l{0%,100%{opacity:.45}50%{opacity:1}}' +
+          '.is12-s{animation:is12s 2s ease-in-out infinite}@keyframes is12s{0%,100%{opacity:.35}50%{opacity:1}}') +
+    piso(386) +
+    chip(560,44,140,'2 FOTOS',AZUL) +
+    /* celular grande de frente con el interior (foco encendido) en pantalla */
+    '<g transform="translate(140 42)">' +
+    '<ellipse cx="106" cy="352" rx="92" ry="15" fill="#1E293B" opacity="0.14"/>' +
+    '<polygon points="210,0 224,8 224,348 210,340" fill="#3A4A63"/>' +
+    '<polygon points="0,0 210,0 224,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="210" height="340" rx="20" fill="#56739E"/>' +
+    '<rect x="12" y="12" width="186" height="316" rx="12" fill="#0F172A"/>' +
+    '<rect x="20" y="20" width="170" height="300" rx="8" fill="#E7ECF3"/>' +
+    '<rect x="20" y="268" width="170" height="52" fill="'+FLOOR_C+'"/>' +
+    '<line x1="20" y1="268" x2="190" y2="268" stroke="#C9D4E3" stroke-width="3"/>' +
+    '<polygon points="93,78 117,78 168,268 42,268" fill="#FFD166" opacity="0.18"/>' +
+    '<line x1="105" y1="20" x2="105" y2="48" stroke="#94A3B8" stroke-width="3"/>' +
+    '<g class="is12-l"><circle cx="105" cy="64" r="14" fill="#FFD166"/>' +
+    '<path d="M105 44 v-8 M87 52 l-8 -8 M123 52 l8 -8 M83 68 l-10 2 M127 68 l10 2" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round"/></g>' +
+    '<g transform="translate(105 232)">' + fabEn(0,0,0.22,{}) + '</g>' +
+    '</g>' +
+    /* tomas 1 y 2 */
+    '<g class="is12-a"><circle cx="540" cy="150" r="34" fill="'+AZUL_V+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="540" y="161" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">1</text>' +
+    '<line x1="504" y1="158" x2="410" y2="180" stroke="'+AZUL_V+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="398,182 420,170 422,190" fill="'+AZUL_V+'"/></g>' +
+    '<g class="is12-b"><circle cx="610" cy="290" r="34" fill="'+TEAL+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<text x="610" y="301" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FFFFFF">2</text>' +
+    '<line x1="578" y1="276" x2="424" y2="250" stroke="'+TEAL+'" stroke-width="6" stroke-linecap="round"/>' +
+    '<polygon points="412,252 434,240 436,260" fill="'+TEAL+'"/></g>' +
+    '<g class="is12-s"><circle cx="700" cy="120" r="7" fill="'+TEAL_V+'"/><circle cx="744" cy="370" r="6" fill="'+TEAL+'"/></g>'
   );
 
   /* ============================================================
@@ -1924,42 +2145,74 @@ window.ICE_ESCENAS = (function(){
           '.is24-c5{opacity:0;animation:is24a .4s ease forwards 1.4s}@keyframes is24a{to{opacity:1}}' +
           '.is24-p{animation:is24p 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes is24p{0%,40%{opacity:0;transform:scale(.4)}55%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.4)}}') +
     piso(400) +
-    fabEn(648,268,0.46,{}) +
-    '<rect x="70" y="70" width="380" height="300" rx="18" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<rect x="70" y="70" width="380" height="42" rx="18" fill="'+TEAL+'"/>' +
-    '<rect x="70" y="94" width="380" height="18" fill="'+TEAL+'"/>' +
+    fabEn(104,320,0.5,{}) +
+    /* cuadro de checklist grande y claro */
+    '<rect x="210" y="54" width="420" height="344" rx="20" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
+    '<rect x="210" y="54" width="420" height="48" rx="20" fill="'+TEAL+'"/>' +
+    '<rect x="210" y="80" width="420" height="22" fill="'+TEAL+'"/>' +
+    '<text x="420" y="88" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF">CHECKLIST</text>' +
     (function(){
-      var rows='', i, cls;
+      var labels = ['Foto de afuera','Foto de adentro','Video 360°','Prueba de hielo','Limpieza final'];
+      var rows='', i, y0;
       for(i=0;i<5;i++){
-        cls = '.is24-c'+(i+1);
-        rows += '<g class="'+cls.slice(1)+'">' +
-          '<line x1="106" y1="'+(152+i*42)+'" x2="410" y2="'+(152+i*42)+'" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>' +
-          '<path d="M96 '+(146+i*42)+' l8 9 l16 -19" stroke="'+VERDE+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+        y0 = 136 + i*50;
+        rows += '<g class="is24-c'+(i+1)+'">' +
+          '<rect x="242" y="'+y0+'" width="28" height="28" rx="7" fill="#EAF7EF" stroke="'+VERDE+'" stroke-width="3"/>' +
+          '<path d="M248 '+(y0+14)+' l7 8 l14 -17" stroke="'+VERDE+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="288" y="'+(y0+21)+'" font-family="Arial" font-size="19" font-weight="bold" fill="#0F172A">'+labels[i]+'</text></g>';
       }
       return rows;
     })() +
-    '<g class="is24-p"><circle cx="450" cy="370" r="24" fill="'+VERDE+'" stroke="#FFFFFF" stroke-width="4"/>' +
-    '<path d="M439 371 l7 8 l15 -17" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    '<g class="is24-p"><circle cx="580" cy="352" r="30" fill="'+VERDE+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<path d="M566 353 l9 10 l20 -22" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
   );
 
   /* ============================================================
      s25 · Entrega — celular + documento
      ============================================================ */
   st.s25 = escena(
-    style('.is25-s{animation:is25s 2s ease-in-out infinite}@keyframes is25s{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}' +
-          '.is25-a{animation:is25a 1.6s ease-in-out infinite}@keyframes is25a{0%{transform:translateX(0);opacity:.3}50%{opacity:1}100%{transform:translateX(40px);opacity:.3}}' +
+    style('.is25-s{animation:is25s 2s ease-in-out infinite}@keyframes is25s{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}' +
+          '.is25-a{animation:is25a 1.6s ease-in-out infinite}@keyframes is25a{0%{transform:translateX(0);opacity:.3}50%{opacity:1}100%{transform:translateX(36px);opacity:.3}}' +
           '.is25-c{animation:is25c 1.8s ease-in-out infinite}@keyframes is25c{0%,100%{opacity:.5}50%{opacity:1}}') +
-    piso(398) + pared(250) +
-    '<g transform="translate(200 96)"><g class="is25-s">' + celular(0,0,1.7) + '</g></g>' +
-    '<polygon points="470,110 680,212 680,352 470,250" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="4"/>' +
-    '<polygon points="500,146 648,218 648,330 500,258" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/>' +
-    '<line x1="516" y1="200" x2="632" y2="256" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
-    '<line x1="516" y1="230" x2="632" y2="286" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
-    '<line x1="516" y1="260" x2="596" y2="298" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
-    '<g class="is25-a"><line x1="380" y1="200" x2="436" y2="200" stroke="'+TEAL+'" stroke-width="7" stroke-linecap="round"/>' +
-    '<polygon points="456,200 434,190 434,210" fill="'+TEAL+'"/></g>' +
-    '<g class="is25-c"><circle cx="640" cy="120" r="20" fill="'+VERDE+'" stroke="#FFFFFF" stroke-width="3.5"/>' +
-    '<path d="M631 121 l7 8 l14 -16" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    piso(390) + pared(252) +
+    chip(60,32,124,'ENTREGA',VERDE) +
+    /* celular grande con el documento en pantalla */
+    '<g transform="translate(110 56)">' +
+    '<ellipse cx="112" cy="330" rx="94" ry="14" fill="#1E293B" opacity="0.14"/>' +
+    '<g class="is25-s">' +
+    '<polygon points="200,0 214,8 214,338 200,330" fill="#3A4A63"/>' +
+    '<polygon points="0,0 200,0 214,8 14,8" fill="#8FA6C8"/>' +
+    '<rect x="0" y="0" width="200" height="330" rx="20" fill="#56739E"/>' +
+    '<rect x="12" y="12" width="176" height="306" rx="12" fill="#0F172A"/>' +
+    '<rect x="20" y="20" width="160" height="290" rx="8" fill="#EAF3FF"/>' +
+    '<rect x="44" y="62" width="112" height="186" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>' +
+    '<rect x="44" y="62" width="112" height="30" rx="8" fill="'+TEAL+'"/>' +
+    '<rect x="44" y="78" width="112" height="14" fill="'+TEAL+'"/>' +
+    '<text x="100" y="83" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#FFFFFF">INFORME</text>' +
+    '<line x1="58" y1="118" x2="142" y2="118" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>' +
+    '<line x1="58" y1="140" x2="142" y2="140" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>' +
+    '<line x1="58" y1="162" x2="126" y2="162" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>' +
+    '<line x1="58" y1="184" x2="142" y2="184" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="136" cy="222" r="14" fill="'+VERDE+'"/>' +
+    '<path d="M130 222 l4.5 5 l9 -10" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</g></g>' +
+    /* flecha de envío */
+    '<g class="is25-a"><line x1="356" y1="225" x2="446" y2="225" stroke="'+TEAL+'" stroke-width="7" stroke-linecap="round"/>' +
+    '<polygon points="468,225 444,213 444,237" fill="'+TEAL+'"/></g>' +
+    /* documento entregado */
+    '<g transform="translate(508 118)">' +
+    '<ellipse cx="95" cy="250" rx="88" ry="12" fill="#1E293B" opacity="0.12"/>' +
+    '<rect x="0" y="0" width="190" height="238" rx="12" fill="#FFFFFF" stroke="'+AZUL+'" stroke-width="3.5"/>' +
+    '<rect x="0" y="0" width="190" height="44" rx="12" fill="'+AZUL+'"/>' +
+    '<rect x="0" y="26" width="190" height="18" fill="'+AZUL+'"/>' +
+    '<text x="95" y="31" text-anchor="middle" font-family="Arial" font-size="17" font-weight="bold" fill="#FFFFFF">ENTREGA</text>' +
+    '<line x1="26" y1="78" x2="164" y2="78" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="26" y1="106" x2="164" y2="106" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="26" y1="134" x2="128" y2="134" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>' +
+    '<line x1="26" y1="162" x2="164" y2="162" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>' +
+    '<g class="is25-c"><circle cx="95" cy="204" r="26" fill="'+VERDE+'" stroke="#FFFFFF" stroke-width="4"/>' +
+    '<path d="M83 205 l8 9 l17 -19" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    '</g>'
   );
 
   return st;
