@@ -714,8 +714,8 @@ body.video-mode #final{display:none}
   var DB_NAME = "guia_tomas_v6", DB_STORE = "tomas", BLOB_STORE = "blobs";
 
   /* ---------- Subida automática a Google Drive (Apps Script) ---------- */
-  var DRIVE_URL = "";   /* URL de la «Aplicación web» de Apps Script (ver _lab/apps-script/INSTRUCCIONES.md) */
-  var DRIVE_KEY = "";   /* clave compartida (propiedad de script KEY) */
+  var DRIVE_URL = "https://script.google.com/macros/s/AKfycbxtnbC4wtGHiqcoodVETZlwyklEPVZOwa7zpVObt-pgVobRZmRod8XoGTUVo0KWQTjZYQ/exec";   /* URL de la «Aplicación web» de Apps Script (ver _lab/apps-script/INSTRUCCIONES.md) */
+  var DRIVE_KEY = "nRLfJCfIHoqyXAXOagiXUMnd";   /* clave compartida (propiedad de script KEY) */
   var CHUNK = 8 * 1024 * 1024;   /* 8 MiB, múltiplo de 256 KiB */
 
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
