@@ -539,7 +539,7 @@ body.pre .ui{display:none}
   background:linear-gradient(180deg,var(--acento-claro),var(--acento));
   box-shadow:0 .4cqw 1.4cqw rgba(20,184,166,.4);
 }
-.final-acciones button.btn-descarga{
+.final-acciones button.btn-nueva{
   background:var(--azul);
   color:var(--blanco);
   box-shadow:0 .4cqw 1.4cqw rgba(31,58,95,.35);
@@ -693,8 +693,7 @@ body.video-mode #final{display:none}
     </div>
     <div class="final-aviso" id="finalAviso">Tus tomas se suben solas a Drive cuando haya Wi-Fi. Deja esta página abierta hasta ver ✔ Todo subido.</div>
     <div class="final-acciones">
-      <button id="btnEnviar">Enviar tomas</button>
-      <button id="btnDescargar" class="btn-descarga">Descargar tomas</button>
+      <button id="btnNueva" class="btn-nueva">＋ Nueva instalación</button>
       <button id="btnVolver" class="btn-volver">← Volver a la guía</button>
     </div>
   </div>
@@ -804,7 +803,7 @@ body.video-mode #final{display:none}
       body:"<p>Lugar tranquilo. La persona junto al equipo, encuadre del pecho hacia arriba; tú a 1.5 pasos. Que conteste natural, repitiendo la pregunta en su respuesta. 2 s de pausa entre respuestas.</p>"},
     s25: {fase:"Entrega", grupo:"Entrega",
       titulo:"Entrega",
-      body:"<p>Revisa tus tomas en la pantalla «Gracias». Se suben solas a Drive cuando haya Wi-Fi; si no, envíalas como <b>«Documento»</b> por WhatsApp. Como foto o video normal de WhatsApp pierden calidad.</p>"}
+      body:"<p>Revisa tus tomas en la pantalla «Gracias». Se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si cierras la página no se pierden: quedan guardadas en el celular y siguen subiendo al volver a abrirla. No borres los datos del navegador hasta ver <b>✔ Todo subido</b>.</p>"}
   };
   /* Testimonio: una toma de video por pregunta (escenas t1…t5) */
   PREGUNTAS.forEach(function(q,i){
@@ -916,6 +915,20 @@ body.video-mode #final{display:none}
   function getTecnico(){ try{ return (localStorage.getItem("guia_tecnico") || "").trim(); }catch(e){ return ""; } }
   function setTecnico(n){ try{ localStorage.setItem("guia_tecnico", n); }catch(e){} }
 
+  /* ----- Instalación: cada «Nueva instalación» empieza un juego de tomas aparte.
+     Id = fecha-hora de inicio (AAAAMMDD-HHMMSS); va en el nombre del archivo para que
+     dos instalaciones del mismo día no se sobrescriban en Drive. ----- */
+  function nuevaInstId(){
+    var d = new Date(); function p(n){ return (n < 10 ? "0" : "") + n; }
+    return "" + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+  function setInst(v){ try{ localStorage.setItem("guia_inst", v); }catch(e){} }
+  function getInst(){
+    var v = ""; try{ v = localStorage.getItem("guia_inst") || ""; }catch(e){}
+    if(!v){ v = nuevaInstId(); setInst(v); }
+    return v;
+  }
+
   /* ----- Cola de tomas (IndexedDB): metadatos en «tomas», blobs aparte en «blobs» ----- */
   var Q = {};          // id -> meta
   var tomasDB = {};    // marcaId -> { pasoKey -> count }
@@ -971,8 +984,10 @@ body.video-mode #final{display:none}
 
   function rebuildTomasDB(){
     tomasDB = {};
+    var inst = getInst();
     Object.keys(Q).forEach(function(id){
       var r = Q[id];
+      if((r.inst || "") !== inst) return;   /* solo cuenta la instalación actual */
       (tomasDB[r.marca] = tomasDB[r.marca] || {});
       tomasDB[r.marca][r.paso] = (tomasDB[r.marca][r.paso] || 0) + 1;
     });
@@ -1281,10 +1296,11 @@ body.video-mode #final{display:none}
     capTarget = null;
     var ext = extFrom(f, t);
     var sufijo = (key.charAt(0) === "t") ? ("pregunta-" + key.slice(1)) : ("paso-" + key.slice(1) + "_toma-" + (idx+1));
-    var nombre = marcaId + "_" + fechaStr() + "_" + sufijo + "." + ext;
+    var inst = getInst();
+    var nombre = marcaId + "_" + inst + "_" + sufijo + "." + ext;
     var meta = {
-      id: marcaId + ":" + key + ":" + (idx+1),
-      marca: marcaId, paso: key, toma: idx+1,
+      id: marcaId + ":" + inst + ":" + key + ":" + (idx+1),
+      marca: marcaId, inst: inst, paso: key, toma: idx+1,
       nombre: nombre, tipo: t.tipo,
       mime: f.type || (t.tipo === "video" ? "video/mp4" : "image/jpeg"),
       size: f.size, fecha: fechaStr(), fechaIso: fechaIso(), tecnico: getTecnico() || "sin-nombre",
@@ -1372,7 +1388,7 @@ body.video-mode #final{display:none}
     var av = document.getElementById("finalAviso");
     if(av){
       av.textContent = DRIVE_URL
-        ? "Tus tomas se suben solas a Drive cuando haya Wi-Fi. Deja esta página abierta hasta ver ✔ Todo subido."
+        ? "Tus tomas están guardadas en este celular y se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si la cierras no se pierden: al volver a abrirla siguen subiendo."
         : "No cierres esta página hasta enviar tus tomas.";
     }
   }
@@ -1515,44 +1531,21 @@ body.video-mode #final{display:none}
   }
   function closeFinal(){ finals.classList.remove("open"); }
 
-  /* Archivos de esta marca que aún conservan su blob (respaldo manual) */
-  function archivosRespaldo(){
-    var metas = Object.keys(Q).map(function(k){ return Q[k]; }).filter(function(m){ return m.marca === marcaId; });
-    return Promise.all(metas.map(function(m){
-      return dbGetBlob(m.id).then(function(b){ return b ? {nombre:m.nombre, mime:m.mime, blob:b} : null; });
-    })).then(function(arr){ return arr.filter(Boolean); });
-  }
-
-  function downloadTomas(){
-    archivosRespaldo().then(function(mine){
-      if(!mine.length){ showToast(Object.keys(Q).length ? "Todas tus tomas ya están en Drive" : "Sin tomas para descargar", 1800); return; }
-      mine.forEach(function(r){
-        try{
-          var url = URL.createObjectURL(r.blob);
-          var a = document.createElement("a");
-          a.href = url; a.download = r.nombre;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function(){ URL.revokeObjectURL(url); }, 2500);
-        }catch(e){}
-      });
-      showToast("Descargando " + mine.length + " tomas…", 1500);
-    }).catch(function(){ showToast("No se pudieron leer las tomas", 1500); });
-  }
-
-  function shareTomas(){
-    archivosRespaldo().then(function(arr){
-      var mine = arr.map(function(r){ return new File([r.blob], r.nombre, {type: r.mime}); });
-      if(!mine.length){ showToast(Object.keys(Q).length ? "Todas tus tomas ya están en Drive" : "Sin tomas para enviar", 1800); return; }
-      var canFiles = (typeof navigator.canShare === "function") &&
-                     navigator.canShare && navigator.canShare({files: mine});
-      if(navigator.share && (canFiles || typeof navigator.canShare !== "function")){
-        navigator.share({files: mine, title: "Tomas " + marca.nombre, text: "Grabación " + marca.nombre}).catch(function(){
-          downloadTomas();
-        });
-      } else {
-        downloadTomas();
-      }
-    }).catch(function(){ downloadTomas(); });
+  /* Nueva instalación: las tomas anteriores siguen en la cola de subida */
+  function nuevaInstalacion(){
+    var pend = colaPendiente().length;
+    var msg = "¿Empezar una nueva instalación?" + (pend ? "\n\nLas " + pend + " tomas pendientes de la anterior NO se pierden: se siguen subiendo a Drive con Wi-Fi." : "");
+    if(!window.confirm(msg)) return;
+    setInst(nuevaInstId());
+    rebuildTomasDB();
+    closeFinal();
+    stage.querySelectorAll(".slide").forEach(function(el){ el.remove(); });
+    cur = 0; initialized = false;
+    try{ window.history.replaceState(null, "", window.location.pathname); }catch(e){}
+    selector.classList.add("open");
+    updatePre();
+    renderStatus();
+    showToast("Nueva instalación · elige la marca", 1600);
   }
 
   /* ----- Nombre del técnico ----- */
@@ -1575,8 +1568,7 @@ body.video-mode #final{display:none}
     else if(cur >= SLIDES.length-1){ showFinal(); }
     else { next(); }
   });
-  document.getElementById("btnEnviar").addEventListener("click", shareTomas);
-  document.getElementById("btnDescargar").addEventListener("click", downloadTomas);
+  document.getElementById("btnNueva").addEventListener("click", nuevaInstalacion);
   document.getElementById("btnVolver").addEventListener("click", closeFinal);
 
   function navActiva(){ return !(selector.classList.contains("open") || nombreEl.classList.contains("open") || finals.classList.contains("open")); }
@@ -1599,6 +1591,8 @@ body.video-mode #final{display:none}
   }, {passive:true});
 
   buildSelector();
+  /* Pide al navegador no borrar las tomas guardadas aunque falte espacio */
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   refreshTomas().then(function(){ renderStatus(); pump(); });
 
   /* Inicio: URL ?marca= salta el selector */
