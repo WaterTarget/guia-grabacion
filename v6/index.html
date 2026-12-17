@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Guía de Grabación en Campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <style>
 /* ===== FUENTES ===== */
 /* Rubik — archivos aparte (SIL OFL), sin base64 */
@@ -551,6 +555,14 @@ body.pre .ui{display:none}
   box-shadow:none;
 }
 
+.final-aviso.listo{color:#14753a;background:#e9f7ee;border-color:var(--verde)}
+.final-acciones button.btn-notif{background:var(--blanco);color:var(--azul);border:1px solid var(--acento);box-shadow:none;font-size:15px}
+.notif-denegado{font-size:13px;font-weight:600;color:#92600a;background:#fff7e0;border:1px solid #f5c451;border-radius:10px;padding:8px 14px;max-width:520px}
+.notif-denegado[hidden],.ui-notif[hidden],.btn-instalar[hidden],#notifFinal[hidden]{display:none}
+.ui-notif{display:inline-flex;align-items:center}
+.ui-notif button{font-family:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
+.btn-instalar{font-family:inherit;cursor:pointer;align-self:center;border:1px solid var(--gris);background:var(--blanco);color:var(--azul);border-radius:99px;padding:.7cqw 1.8cqw;font-size:1.5cqw;font-weight:700;opacity:.9}
+
 /* ===== Modo video ===== */
 body.video-mode .ui{display:none}
 body.video-mode #nombre{display:none}
@@ -647,6 +659,9 @@ body.video-mode #final{display:none}
   .final-aviso{font-size:4vw;padding:2.6vw 4vw}
   .final-acciones{gap:2.6vw;width:100%}
   .final-acciones button{font-size:4.5vw;padding:3.4vw 5vw;width:88%}
+  .final-acciones button.btn-notif{font-size:4vw}
+  .notif-denegado{font-size:3.4vw}
+  .btn-instalar{font-size:3.8vw;padding:2vw 4.5vw}
 }
 </style>
 </head>
@@ -658,6 +673,7 @@ body.video-mode #final{display:none}
         <div class="selector-sub">Elige la marca y sigue su guía de grabación: antes y después de la instalación.</div>
       </div>
       <div class="selector-cards" id="selectorCards"></div>
+      <button class="btn-instalar" id="btnInstalar" type="button" hidden>📲 Instalar guía</button>
     </div>
     <div id="nombre">
       <div>
@@ -674,6 +690,7 @@ body.video-mode #final{display:none}
     <div class="ui-up">
       <span class="up-status" aria-live="polite"></span>
       <label class="wifi-sw" hidden><input type="checkbox" class="wifi-chk"><span class="sw"></span><span>Estoy conectado a Wi-Fi</span></label>
+      <span class="ui-notif" id="notifUi" hidden><button type="button" class="btn-notif-act">🔔 Avisarme cuando haya Wi-Fi</button></span>
     </div>
     <div class="ui-rep" id="uiRep" hidden></div>
     <div class="ui-row">
@@ -692,6 +709,10 @@ body.video-mode #final{display:none}
       <label class="wifi-sw" hidden><input type="checkbox" class="wifi-chk"><span class="sw"></span><span>Estoy conectado a Wi-Fi</span></label>
     </div>
     <div class="final-aviso" id="finalAviso">Tus tomas se suben solas a Drive cuando haya Wi-Fi. Deja esta página abierta hasta ver ✔ Todo subido.</div>
+    <div class="final-acciones" id="notifFinal" hidden>
+      <button type="button" class="btn-notif btn-notif-act">🔔 Avisarme cuando haya Wi-Fi</button>
+    </div>
+    <div class="notif-denegado" id="notifDenegado" hidden>Las notificaciones están bloqueadas. Actívalas en Chrome: ⋮ › Configuración › Configuración de sitios › Notificaciones.</div>
     <div class="final-acciones">
       <button id="btnNueva" class="btn-nueva">＋ Nueva instalación</button>
       <button id="btnVolver" class="btn-volver">← Volver a la guía</button>
@@ -803,7 +824,7 @@ body.video-mode #final{display:none}
       body:"<p>Lugar tranquilo. La persona junto al equipo, encuadre del pecho hacia arriba; tú a 1.5 pasos. Que conteste natural, repitiendo la pregunta en su respuesta. 2 s de pausa entre respuestas.</p>"},
     s25: {fase:"Entrega", grupo:"Entrega",
       titulo:"Entrega",
-      body:"<p>Revisa tus tomas en la pantalla «Gracias». Se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si cierras la página no se pierden: quedan guardadas en el celular y siguen subiendo al volver a abrirla. No borres los datos del navegador hasta ver <b>✔ Todo subido</b>.</p>"}
+      body:"<p>Revisa tus tomas en la pantalla «Gracias». Se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si cierras la página no se pierden: quedan guardadas en el celular y siguen subiendo al volver a abrirla. No borres los datos del navegador hasta ver <b>✔ Todo subido</b>; con eso a la vista, ya puedes borrar las tomas de la galería de tu celular.</p>"}
   };
   /* Testimonio: una toma de video por pregunta (escenas t1…t5) */
   PREGUNTAS.forEach(function(q,i){
@@ -1330,6 +1351,7 @@ body.video-mode #final{display:none}
      ====================================================================== */
   var upBusy = false, upCur = null, upDelay = 0, upTimer = null, upErr = false, wifiManual = false;
   var wake = null;
+  var hadPend = false, lastSync = 0, installEv = null, urlSubir = false;
 
   function conn(){ return navigator.connection || navigator.mozConnection || navigator.webkitConnection || null; }
   function tipoInformado(){ var c = conn(); return !!(c && c.type && c.type !== "unknown"); }
@@ -1387,10 +1409,18 @@ body.video-mode #final{display:none}
     Array.prototype.forEach.call(document.querySelectorAll(".wifi-chk"), function(el){ el.checked = wifiManual; });
     var av = document.getElementById("finalAviso");
     if(av){
-      av.textContent = DRIVE_URL
-        ? "Tus tomas están guardadas en este celular y se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si la cierras no se pierden: al volver a abrirla siguen subiendo."
-        : "No cierres esta página hasta enviar tus tomas.";
+      var ok = !!DRIVE_URL && !upBusy && total > 0 && !pend && subidos > 0;
+      if(!DRIVE_URL){
+        av.textContent = "No cierres esta página hasta enviar tus tomas.";
+      } else if(ok){
+        av.textContent = "🧹 Ya puedes borrar de la galería de tu celular las fotos y videos de esta instalación (están seguros en Drive).";
+      } else {
+        av.textContent = "Tus tomas están guardadas en este celular y se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si la cierras no se pierden: al volver a abrirla siguen subiendo." +
+          (total ? " No borres nada de la galería hasta ver ✔ Todo subido." : "");
+      }
+      av.classList.toggle("listo", ok);
     }
+    avisosPwa(pend, total);
   }
 
   function guardarMeta(m){ return dbPutMeta(m).catch(function(){}); }
@@ -1518,6 +1548,119 @@ body.video-mode #final{display:none}
     cb.addEventListener("change", function(){ wifiManual = cb.checked; onRed(); });
   });
 
+  /* ======================================================================
+     PWA (solo versión web): instalación, avisos con Wi-Fi y sincronización en segundo plano.
+     Todo es opcional: si algo no existe en el navegador, se omite en silencio.
+     ====================================================================== */
+  function swPermitido(){
+    return !!(navigator.serviceWorker && document.querySelector('link[rel="manifest"]') && !VIDEO &&
+      (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost"));
+  }
+  var PWA = swPermitido();
+  function permisoNotif(){ try{ return ("Notification" in window) ? Notification.permission : "unsupported"; }catch(e){ return "unsupported"; } }
+
+  if(PWA){
+    try{
+      navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(function(){});
+      navigator.serviceWorker.addEventListener("message", function(e){
+        if(e.data && e.data.tipo === "subir"){ subirDesdeAviso(); }
+      });
+    }catch(e){}
+  }
+
+  function subirDesdeAviso(){
+    showToast("Subiendo tomas…", 1800);
+    upDelay = 0;
+    pump();
+  }
+
+  /* Background Sync: Chrome reintenta cuando vuelve la red y avisa si hay Wi-Fi */
+  function registrarSync(){
+    if(!PWA || !DRIVE_URL) return;
+    try{
+      navigator.serviceWorker.ready.then(function(reg){
+        try{ if(reg.sync && reg.sync.register){ reg.sync.register("subir-tomas").catch(function(){}); } }catch(e){}
+        try{
+          if(reg.periodicSync && navigator.permissions && navigator.permissions.query){
+            navigator.permissions.query({name: "periodic-background-sync"}).then(function(p){
+              if(p && p.state === "granted"){
+                reg.periodicSync.register("tomas-pendientes", {minInterval: 60 * 60 * 1000}).catch(function(){});
+              }
+            }).catch(function(){});
+          }
+        }catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  function notificarTodoSubido(){
+    if(!PWA || permisoNotif() !== "granted") return;
+    try{
+      navigator.serviceWorker.ready.then(function(reg){
+        reg.showNotification("✔ Todo subido a Drive", {
+          body: "Ya puedes borrar estas tomas de la galería de tu celular.",
+          tag: "todo-subido", icon: "assets/icon-192.png", badge: "assets/badge-96.png",
+          data: {url: "./", subir: false}
+        }).catch(function(){});
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* Se llama desde renderStatus */
+  function avisosPwa(pend, total){
+    if(!PWA || !DRIVE_URL) return;
+    var perm = permisoNotif();
+    var puede = perm !== "unsupported";
+    var final_ = document.getElementById("notifFinal");
+    var den = document.getElementById("notifDenegado");
+    var ui = document.getElementById("notifUi");
+    if(final_) final_.hidden = !(puede && perm === "default" && total > 0);
+    if(den) den.hidden = !(puede && perm === "denied" && pend > 0);
+    if(ui) ui.hidden = !(puede && perm === "default" && pend > 0);
+    if(pend > 0){
+      hadPend = true;
+      if(!upBusy && (!online() || !wifiOk() || document.hidden) && Date.now() - lastSync > 5000){
+        lastSync = Date.now();
+        registrarSync();
+      }
+    } else if(hadPend && total > 0 && !upBusy){
+      hadPend = false;
+      if(document.hidden){ notificarTodoSubido(); }
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".btn-notif-act"), function(b){
+    b.addEventListener("click", function(){
+      try{
+        Promise.resolve(Notification.requestPermission()).then(function(p){
+          renderStatus();
+          if(p === "granted"){ showToast("🔔 Listo, te avisaremos cuando haya Wi-Fi", 2200); registrarSync(); }
+        }).catch(function(){});
+      }catch(e){}
+    });
+  });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ renderStatus(); } });
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    installEv = e;
+    var bi = document.getElementById("btnInstalar");
+    if(bi) bi.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    installEv = null;
+    var bi = document.getElementById("btnInstalar");
+    if(bi) bi.hidden = true;
+  });
+  document.getElementById("btnInstalar").addEventListener("click", function(){
+    var ev = installEv;
+    if(!ev) return;
+    try{
+      ev.prompt();
+      Promise.resolve(ev.userChoice).then(function(){ installEv = null; document.getElementById("btnInstalar").hidden = true; }).catch(function(){});
+    }catch(e){}
+  });
+
   /* ----- Pantalla final ----- */
   function renderFinal(res){
     document.getElementById("finalResumen").innerHTML =
@@ -1593,7 +1736,19 @@ body.video-mode #final{display:none}
   buildSelector();
   /* Pide al navegador no borrar las tomas guardadas aunque falte espacio */
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  refreshTomas().then(function(){ renderStatus(); pump(); });
+  try{ urlSubir = (new URLSearchParams(window.location.search)).get("subir") === "1"; }catch(e){}
+  refreshTomas().then(function(){
+    renderStatus();
+    if(urlSubir){
+      urlSubir = false;
+      subirDesdeAviso();
+      try{
+        var u = new URLSearchParams(window.location.search); u.delete("subir");
+        var q = u.toString();
+        window.history.replaceState(null, "", window.location.pathname + (q ? "?" + q : ""));
+      }catch(e){}
+    } else { pump(); }
+  });
 
   /* Inicio: URL ?marca= salta el selector */
   var urlMarca = (new URLSearchParams(window.location.search)).get("marca");
