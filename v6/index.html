@@ -740,7 +740,7 @@ body.video-mode #final{display:none}
 
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
-  var DUR = {s01:7,s02:8,s03:6,s04:6,s05:6,s06:6,s07:6,s08:8,s09:7,s10:7,s11:7,s12:7,s13:7,s14:7,s15:7,s16:8,s17:7,s18:7,s19:7,s20:8,s21:8,t1:9,t2:9,t3:9,t4:9,t5:9,s24:9,s25:7};
+  var DUR = {s01:7,s02:8,s03:6,s04:6,s05:6,s06:6,s07:6,s08:8,s09:7,s10:7,s11:7,s12:7,s13:7,s14:7,s15:7,d09:7,d10:7,d11:7,d12:7,d13:7,d14:7,s16:8,s17:7,s18:7,s19:7,s20:8,s21:8,t1:9,t2:9,t3:9,t4:9,t5:9,s24:9,s25:7};
 
   /* ---------- Pasos de TOMA (botón Grabar) ---------- */
   /* tipo: 'foto' | 'video'; n: cuántas tomas pide el paso */
@@ -751,6 +751,12 @@ body.video-mode #final{display:none}
     s12:{tipo:"foto",  n:2},   /* Adentro · 2 fotos abiertas */
     s13:{tipo:"foto",  n:2},   /* Adentro · 2 fotos cerradas (agua + luz) */
     s14:{tipo:"video", n:2},   /* Adentro · 2 videos caminando */
+    d09:{tipo:"foto",  n:2},   /* DESPUÉS · mismas tomas que s09…s14, ya con el equipo instalado */
+    d10:{tipo:"foto",  n:2},
+    d11:{tipo:"video", n:2},
+    d12:{tipo:"foto",  n:2},
+    d13:{tipo:"foto",  n:2},
+    d14:{tipo:"video", n:2},
     s17:{tipo:"foto",  n:3},   /* Tomas de cerca (Water Target / Ice Supply; A Granel lo redefine) */
     s18:{tipo:"video", n:1},   /* Funcionando · plano medio */
     s19:{tipo:"video", n:1},   /* Funcionando · plano cerrado */
@@ -814,8 +820,26 @@ body.video-mode #final{display:none}
       titulo:"DESPUÉS de instalar",
       body:"<p>Equipo limpio, encendido y listo.</p>"},
     s16: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS",
-      titulo:"Repite Antes / Después",
-      body:"<p>Desde los mismos 2 ángulos exactos. Afuera: 2 abiertas + 2 cerradas + 2 videos caminando. Adentro: igual.</p>" + LUZ},
+      titulo:"Ahora repite las tomas de Antes",
+      body:"<p>Mismos lugares y mismos ángulos, ahora con el equipo instalado, limpio y encendido. En las siguientes pantallas grabas cada toma.</p>" + LUZ},
+    d09: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["2 ÁNGULOS"],
+      titulo:"Después · Afuera · 2 fotos abiertas",
+      body:"<p>Todo el lugar, la calle y el entorno, ya con el equipo instalado, limpio y encendido: desde las mismas esquinas (izquierda y derecha) que Antes. Centradas, derechas, enfocadas.</p>"},
+    d10: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["2 ÁNGULOS"],
+      titulo:"Después · Afuera · 2 fotos cerradas",
+      body:"<p>La entrada o el equipo más de cerca, ya instalado, limpio y encendido: desde el mismo lugar y los mismos 2 ángulos que Antes.</p>"},
+    d11: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["10 PASOS","2 s quieto"],
+      titulo:"Después · Afuera · 2 videos caminando",
+      body:"<p>La llegada caminando, ya con el equipo instalado y encendido, por el mismo recorrido que Antes: 2 s quieto, 10 pasos lentos hacia adelante, 2 s quieto. Sin movimientos bruscos.</p>"},
+    d12: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["2 ÁNGULOS"],
+      titulo:"Después · Adentro · 2 fotos abiertas",
+      body:"<p>El espacio completo con el equipo instalado, limpio y encendido: desde los mismos 2 ángulos que Antes.</p>" + LUZ},
+    d13: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["AGUA + LUZ"],
+      titulo:"Después · Adentro · 2 fotos cerradas",
+      body:"<p>Las conexiones de agua y luz ya conectadas al equipo encendido: desde el mismo lugar y ángulo que Antes.</p>" + LUZ},
+    d14: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["10 PASOS"],
+      titulo:"Después · Adentro · 2 videos caminando",
+      body:"<p>El recorrido por dentro con el equipo instalado y encendido, por el mismo camino que Antes: 10 pasos lentos (o los que quepan).</p>" + LUZ},
     s20: {fase:"Fase 2 · DESPUÉS", grupo:"Fase 2 · DESPUÉS", chips:["12–15 s","2 s quieto"],
       titulo:"Video 360°",
       body:"<p>Párate en el centro, celular a la altura del pecho. Empieza en el equipo, espera 2 s y gira lento una vuelta completa hasta volver al equipo. Mínimo 12–15 s la vuelta (si no marea).</p>"},
@@ -855,13 +879,13 @@ body.video-mode #final{display:none}
       checklist: [
         {txt:"ANTES Afuera: 4 fotos + 2 videos de 10 pasos.", tomas:["s09","s10","s11"]},
         {txt:"ANTES Adentro: 2 fotos + 2 videos.", tomas:["s12","s14"]},
-        {txt:"DESPUÉS Afuera: 4 + 2, mismos ángulos.", tomas:[]},
-        {txt:"DESPUÉS Adentro: 2 + 2, mismos ángulos, y los 2 paneos de cerca (derecha a izquierda y arriba a abajo).", tomas:["s17"]},
+        {txt:"DESPUÉS Afuera: 4 fotos + 2 videos, mismos ángulos.", tomas:["d09","d10","d11"]},
+        {txt:"DESPUÉS Adentro: 2 + 2, mismos ángulos, y los 2 paneos de cerca (derecha a izquierda y arriba a abajo).", tomas:["d12","d14","s17"]},
         {txt:"Despachando: 1 video a 2 m + 1 a 40–50 cm.", tomas:["s18","s19"]},
         {txt:"1 video 360° lento.", tomas:["s20"]},
         {txt:"Testimonio: 5 respuestas en video (una por pregunta); revisa el audio.", tomas:TESTIMONIO}
       ],
-      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s14","s15","s16","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s14","s15","s16","d09","d10","d11","d12","d14","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
     },
     watertarget: {
       nombre: "Water Target",
@@ -874,12 +898,12 @@ body.video-mode #final{display:none}
       checklist: [
         {txt:"ANTES Afuera: 4 fotos + 2 videos de 10 pasos.", tomas:["s09","s10","s11"]},
         {txt:"ANTES Adentro: 4 fotos + 2 videos.", tomas:["s12","s13","s14"]},
-        {txt:"DESPUÉS Afuera: 4 + 2, mismos ángulos.", tomas:[]},
-        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (tanques, filtros, ósmosis, manómetros, tuberías, tablero).", tomas:["s17"]},
+        {txt:"DESPUÉS Afuera: 4 fotos + 2 videos, mismos ángulos.", tomas:["d09","d10","d11"]},
+        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (tanques, filtros, ósmosis, manómetros, tuberías, tablero).", tomas:["d12","d13","d14","s17"]},
         {txt:"1 video 360° lento.", tomas:["s20"]},
         {txt:"Testimonio: 5 respuestas en video (una por pregunta); revisa el audio.", tomas:TESTIMONIO}
       ],
-      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","s17","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","d09","d10","d11","d12","d13","d14","s17","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
     },
     icesupply: {
       nombre: "Ice Supply",
@@ -897,13 +921,13 @@ body.video-mode #final{display:none}
       checklist: [
         {txt:"ANTES Afuera: 4 fotos + 2 videos de 10 pasos.", tomas:["s09","s10","s11"]},
         {txt:"ANTES Adentro: 4 fotos + 2 videos.", tomas:["s12","s13","s14"]},
-        {txt:"DESPUÉS Afuera: 4 + 2, mismos ángulos.", tomas:[]},
-        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (panel de control, salida del hielo, depósito).", tomas:["s17"]},
+        {txt:"DESPUÉS Afuera: 4 fotos + 2 videos, mismos ángulos.", tomas:["d09","d10","d11"]},
+        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (panel de control, salida del hielo, depósito).", tomas:["d12","d13","d14","s17"]},
         {txt:"Primera cosecha: 1 video a 2 m + 1 a 40–50 cm.", tomas:["s18","s19"]},
         {txt:"1 video 360° lento.", tomas:["s20"]},
         {txt:"Testimonio: 5 respuestas en video (una por pregunta); revisa el audio.", tomas:TESTIMONIO}
       ],
-      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","d09","d10","d11","d12","d13","d14","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
     }
   };
 
@@ -1316,7 +1340,9 @@ body.video-mode #final{display:none}
     var idx = repeating ? Math.min(capTarget, n - 1) : Math.min(done, n - 1);
     capTarget = null;
     var ext = extFrom(f, t);
-    var sufijo = (key.charAt(0) === "t") ? ("pregunta-" + key.slice(1)) : ("paso-" + key.slice(1) + "_toma-" + (idx+1));
+    /* las claves d* (Después) llevan prefijo propio para no chocar con las de Antes (s*) */
+    var sufijo = (key.charAt(0) === "t") ? ("pregunta-" + key.slice(1))
+      : ((key.charAt(0) === "d" ? "despues-" : "") + "paso-" + key.slice(1) + "_toma-" + (idx+1));
     var inst = getInst();
     var nombre = marcaId + "_" + inst + "_" + sufijo + "." + ext;
     var meta = {

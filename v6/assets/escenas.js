@@ -1712,9 +1712,28 @@
   function pantCuarto(sc, ox, oy, conEquipo) {
     return R(0, 0, 100, 200, '#DDE5EE') + cuarto({ x: ox, y: oy, escala: sc }, conEquipo);
   }
-  function pantFachada(sc, ox, oy, esp) {
+  /* ---------- v6 · tomas de DESPUES: insignia y equipo sobre la banqueta ---------- */
+  function insignia(x, y, k) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')">' +
+      '<rect x="3" y="6" width="178" height="48" rx="24" fill="#0F2A47" opacity=".22"/>' +
+      '<rect width="178" height="48" rx="24" fill="#0B8F82" stroke="#fff" stroke-width="4"/>' +
+      '<text x="89" y="34" text-anchor="middle" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="800">DESPU&#201;S</text></g>';
+  }
+  /* punto del piso de local_fachada (respeta el espejo) */
+  function enFachada(base, wx, wy) {
+    var q = L.punto(base, wx, wy, 0);
+    if (base.espejo) q[0] = 2 * base.x - q[0];
+    return q;
+  }
+  /* maquina ya instalada afuera, junto a la entrada */
+  function vmFachada(base, wx, wy, k) {
+    var q = enFachada(base, wx, wy);
+    return vm({ x: q[0], y: q[1], escala: base.escala * k, encendido: true, espejo: !!base.espejo });
+  }
+  function pantFachada(sc, ox, oy, esp, conEquipo) {
     var g = lgrad([[0, '#CFE3F5'], [1, '#EAF2F9']], 0, 0, 0, 1);
-    return '<defs>' + g.def + '</defs>' + R(0, 0, 100, 200, g.id) + L.local_fachada({ x: ox, y: oy, escala: sc, puerta: 'cerrada', espejo: !!esp });
+    return '<defs>' + g.def + '</defs>' + R(0, 0, 100, 200, g.id) + L.local_fachada({ x: ox, y: oy, escala: sc, puerta: 'cerrada', espejo: !!esp }) +
+      (conEquipo ? vmFachada({ x: ox, y: oy, escala: sc, espejo: !!esp }, 36, 82, 0.6) : '');
   }
 
   /* marcas de visor/enfoque */
@@ -1848,46 +1867,53 @@
       suelo(400, 434, 360, 14) + cuarto(base, false) + tec(150, 428, 1.62, 'grabando'));
   };
 
-  /* s09 Afuera - 2 fotos abiertas */
-  S.s09 = function () {
-    return marco(
-      suelo(400, 432, 360, 14) + tec(105, 430, 1.5, 'grabando') +
-      cel(350, 238, 360, pantFachada(0.3, 40, 104, false), {}) + bd(1, 350, 36, 1.2) +
-      cel(620, 238, 360, pantFachada(0.3, 62, 104, true), {}) + bd(2, 620, 36, 1.2));
-  };
+  /* s09..s14 = tomas de ANTES; d09..d14 = las mismas composiciones con la maquina instalada */
+  function marcoD(inner, despues, x, y, k) { return marco(inner + (despues ? insignia(x, y, k) : '')); }
 
-  /* s10 Afuera - 2 fotos cerradas */
-  S.s10 = function () {
+  /* Afuera - 2 fotos abiertas */
+  function toma09(d) {
+    return marcoD(
+      suelo(400, 432, 360, 14) + tec(105, 430, 1.5, 'grabando') +
+      cel(350, 238, 360, pantFachada(0.3, 40, 104, false, d), {}) + bd(1, 350, 36, 1.2) +
+      cel(620, 238, 360, pantFachada(0.3, 62, 104, true, d), {}) + bd(2, 620, 36, 1.2), d, 16, 20);
+  }
+
+  /* Afuera - 2 fotos cerradas */
+  function toma10(d) {
     var g = lgrad([[0, '#CFE3F5'], [1, '#EAF2F9']], 0, 0, 0, 1);
     function cerca(dx) {
-      return '<defs>' + g.def + '</defs>' + R(0, 0, 100, 200, g.id) + L.local_fachada({ x: dx, y: 94, escala: 0.82, puerta: 'cerrada' });
+      var base = { x: dx, y: 94, escala: 0.82 };
+      return '<defs>' + g.def + '</defs>' + R(0, 0, 100, 200, g.id) + L.local_fachada({ x: dx, y: 94, escala: 0.82, puerta: 'cerrada' }) +
+        (d ? vmFachada(base, 104, 84, 0.62) : '');
     }
-    return marco(
+    return marcoD(
       suelo(400, 432, 360, 14) + tec(100, 430, 1.5, 'grabando') +
       cel(350, 238, 360, cerca(14), {}) + bd(1, 350, 36, 1.2) +
-      cel(620, 238, 360, cerca(8), {}) + bd(2, 620, 36, 1.2));
-  };
+      cel(620, 238, 360, cerca(8), {}) + bd(2, 620, 36, 1.2), d, 16, 20);
+  }
 
-  /* s11 Afuera - 2 videos caminando (10 pasos) */
-  S.s11 = function () {
-    return marco(
+  /* Afuera - 2 videos caminando (10 pasos) */
+  function toma11(d) {
+    var base = { x: 500, y: 200, escala: 1.25 };
+    return marcoD(
       suelo(400, 432, 380, 14) +
       L.local_fachada({ x: 500, y: 200, escala: 1.25, puerta: 'abierta' }) +
+      (d ? vmFachada(base, 84, 82, 0.6) : '') +
       huellasH(40, 420, 10, 29, 1.15) +
       tec(340, 430, 1.6, 'caminando') +
-      bd(10, 90, 330, 1.7));
-  };
+      bd(10, 90, 330, 1.7), d, 16, 20);
+  }
 
-  /* s12 Adentro - 2 fotos abiertas */
-  S.s12 = function () {
-    return marco(
+  /* Adentro - 2 fotos abiertas */
+  function toma12(d) {
+    return marcoD(
       suelo(400, 432, 360, 14) + tec(105, 430, 1.5, 'grabando') +
-      cel(350, 238, 360, pantCuarto(0.34, 50, 78, false), {}) + bd(1, 350, 36, 1.2) +
-      cel(620, 238, 360, pantCuarto(0.34, 50, 78, false), {}) + bd(2, 620, 36, 1.2) +
-      L.foco({ x: 485, y: 38, escala: 0.9 }));
-  };
+      cel(350, 238, 360, pantCuarto(0.34, 50, 78, d), {}) + bd(1, 350, 36, 1.2) +
+      cel(620, 238, 360, pantCuarto(0.34, 50, 78, d), {}) + bd(2, 620, 36, 1.2) +
+      L.foco({ x: 485, y: 38, escala: 0.9 }), d, 16, 20);
+  }
 
-  /* s13 Adentro - 2 fotos cerradas: llave y contacto */
+  /* s13 Adentro - 2 fotos cerradas: llave y contacto (A Granel no usa este paso) */
   S.s13 = function () {
     return marco(
       suelo(400, 432, 360, 14) + tec(105, 430, 1.5, 'grabando') +
@@ -1896,16 +1922,22 @@
       L.foco({ x: 485, y: 38, escala: 0.9 }));
   };
 
-  /* s14 Adentro - 2 videos caminando */
-  S.s14 = function () {
+  /* Adentro - 2 videos caminando */
+  function toma14(d) {
     var base = { x: 400, y: 150, escala: 1.28 };
-    var ini = L.punto(base, 10, 104, 0), fin = L.punto(base, 176, 104, 0);
-    return marco(
+    var ini = L.punto(base, 10, 104, 0), fin = L.punto(base, 176, 104, 0), q = L.punto(base, 30, 10, 0);
+    return marcoD(
       cuarto(base, false, { hueco: false }) +
+      (d ? vm({ x: q[0], y: q[1], escala: base.escala * 0.68, encendido: true }) : '') +
       huellasIso(ini[0], ini[1], 0.78, 10, 26) +
       tec(fin[0] + 8, fin[1] + 12, 0.96, 'caminando') +
-      bd(10, 90, 380, 1.7));
-  };
+      bd(10, 90, 380, 1.7), d, 16, 20);
+  }
+
+  [['09', toma09], ['10', toma10], ['11', toma11], ['12', toma12], ['14', toma14]].forEach(function (t) {
+    S['s' + t[0]] = function () { return t[1](false); };
+    S['d' + t[0]] = function () { return t[1](true); };
+  });
 
   /* s15 FASE 2 DESPUES */
   S.s15 = function () {
@@ -2615,68 +2647,111 @@ window.WT_ESCENAS = (function () {
     an('wt-bob', tec(140, 430, 1.5, { pose: 'grabando' }))
   );
 
-  /* ---------------------------- s09 Afuera - 2 fotos abiertas ---------------------------- */
-  (function () {
+  /* ---------- v6 · tomas de DESPUES: insignia y equipo sobre la banqueta ---------- */
+  function insignia(x, y, k) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')">' +
+      '<rect x="3" y="6" width="178" height="48" rx="24" fill="#0F2A47" opacity=".22"/>' +
+      '<rect width="178" height="48" rx="24" fill="#0B8F82" stroke="#fff" stroke-width="4"/>' +
+      '<text x="89" y="34" text-anchor="middle" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="800">DESPU&#201;S</text></g>';
+  }
+  /* punto del piso de local_fachada (respeta el espejo) */
+  function enFachada(base, wx, wy) {
+    var q = L.punto(base, wx, wy, 0);
+    if (base.espejo) q[0] = 2 * base.x - q[0];
+    return q;
+  }
+  /* sistema ya instalado, junto a la entrada */
+  function sisFachada(base, wx, wy, k) {
+    var q = enFachada(base, wx, wy);
+    return L.sistemaPurificacion({ x: q[0], y: q[1], escala: base.escala * k, encendido: true, espejo: !!base.espejo });
+  }
+  function sisEn(x, y, s) { return L.sistemaPurificacion({ x: x, y: y, escala: s, encendido: true }); }
+  /* manguera (agua) o cable (luz) que llega al equipo */
+  function linea(d, col, w) {
+    return Pa(d, 'none', { stroke: '#0F2A47', strokeWidth: w + 4, strokeLinecap: 'round', opacity: 0.35 }) + Pa(d, 'none', { stroke: col, strokeWidth: w, strokeLinecap: 'round' });
+  }
+
+  /* s09..s14 = tomas de ANTES; d09..d14 = las mismas composiciones con el sistema instalado */
+  function svgD(inner, despues, x, y, k) { return svg(inner + (despues ? insignia(x, y, k) : '')); }
+
+  /* ---------------------------- Afuera - 2 fotos abiertas ---------------------------- */
+  function toma09(d) {
     var s = '', a = 420;
-    var cal = function (esp) { return pant('#E8F0F8', '#CFDAE8', R(0, 140, 100, 60, '#C9D2DC') + fach(50, 103, 0.34, { espejo: esp })); };
+    var cal = function (esp) {
+      var x = 50 + (esp ? 36 : -36) * 0.34, base = { x: x, y: 103 + 2 * 0.34, escala: 0.34, espejo: esp };
+      return pant('#E8F0F8', '#CFDAE8', R(0, 140, 100, 60, '#C9D2DC') + fach(50, 103, 0.34, { espejo: esp }) + (d ? sisFachada(base, 30, 92, 0.46) : ''));
+    };
     s += phone(230, 232, a, { contenido: cal(false), rec: true });
     s += phone(570, 232, a, { contenido: cal(true), rec: true });
     s += badge(1, 230, 30, 28) + badge(2, 570, 30, 28);
-    st.s09 = svg(s);
-  })();
+    return svgD(s, d, 340, 386, 0.67);
+  }
 
-  /* ---------------------------- s10 Afuera - 2 fotos cerradas ---------------------------- */
-  (function () {
+  /* ---------------------------- Afuera - 2 fotos cerradas ---------------------------- */
+  function toma10(d) {
     var s = '', a = 420, k = 0.64;
     var cer = function (esp) {
       var ox = 50 - (esp ? -48.5 : 48.5) * k, oy = 104 - 50 * k;
-      return pant('#E8F0F8', '#CFDAE8', R(0, 150, 100, 50, '#C9D2DC') + L.local_fachada({ x: ox, y: oy, escala: k, espejo: esp }));
+      return pant('#E8F0F8', '#CFDAE8', R(0, 150, 100, 50, '#C9D2DC') + L.local_fachada({ x: ox, y: oy, escala: k, espejo: esp }) +
+        (d ? sisFachada({ x: ox, y: oy, escala: k, espejo: esp }, 88, 92, 0.34) : ''));
     };
     s += phone(230, 232, a, { contenido: cer(false), rec: true, enfoque: { x: 50, y: 98, t: 40 } });
     s += phone(570, 232, a, { contenido: cer(true), rec: true, enfoque: { x: 50, y: 98, t: 40 } });
     s += badge(1, 230, 30, 28) + badge(2, 570, 30, 28);
-    st.s10 = svg(s);
-  })();
+    return svgD(s, d, 340, 386, 0.67);
+  }
 
-  /* ---------------------------- s11 Afuera - 2 videos caminando ---------------------------- */
-  st.s11 = svg(
-    suelo(420, 400, 390, 46) +
-    fach(590, 210, 1.02, {}) +
-    an('wt-pulse', pasos(250, 330, 1.0, 10, 17)) +
-    an('wt-bob', tec(190, 318, 1.45, { pose: 'caminando' })) +
-    badge(10, 98, 70, 38)
-  );
+  /* ---------------------------- Afuera - 2 videos caminando ---------------------------- */
+  function toma11(d) {
+    var base = { x: 590 - 36 * 1.02, y: 210 + 2 * 1.02, escala: 1.02 };
+    return svgD(
+      suelo(420, 400, 390, 46) +
+      fach(590, 210, 1.02, {}) +
+      (d ? sisFachada(base, 40, 94, 0.44) : '') +
+      an('wt-pulse', pasos(250, 330, 1.0, 10, 17)) +
+      an('wt-bob', tec(190, 318, 1.45, { pose: 'caminando' })) +
+      badge(10, 98, 70, 38), d, 600, 20);
+  }
 
-  /* ---------------------------- s12 Adentro - 2 fotos abiertas ---------------------------- */
-  (function () {
-    var s = '';
-    s += card(26, 22, 358, 406, cuarto(205, 230, 1.14, { luz: true }), '#F6F9FC');
-    s += card(416, 22, 358, 406, cuarto(595, 230, 1.14, { luz: true, espejo: true }), '#F6F9FC');
+  /* ---------------------------- Adentro - 2 fotos abiertas ---------------------------- */
+  function toma12(d) {
+    var s = '', o = d ? { luz: true, hueco: false } : { luz: true };
+    var oe = d ? { luz: true, hueco: false, espejo: true } : { luz: true, espejo: true };
+    s += card(26, 22, 358, 406, cuarto(205, 230, 1.14, o) + (d ? equipoEnCuarto(205, 230, 1.14, false) : ''), '#F6F9FC');
+    s += card(416, 22, 358, 406, cuarto(595, 230, 1.14, oe) + (d ? equipoEnCuarto(595, 230, 1.14, true) : ''), '#F6F9FC');
     s += badge(1, 70, 66, 30) + badge(2, 460, 66, 30);
-    st.s12 = svg(s);
-  })();
+    return svgD(s, d, 311, 394, 1.0);
+  }
 
-  /* ---------------------------- s13 Adentro - 2 fotos cerradas ---------------------------- */
-  (function () {
+  /* ---------------------------- Adentro - 2 fotos cerradas ---------------------------- */
+  function toma13(d) {
     var s = '';
     var luz = function (x) { return L.foco({ x: x, y: 70, escala: 1.5, encendido: true }); };
-    s += card(26, 22, 358, 406, pared(26, 22, 358, 406) + detLlave(52, 38) + luz(332), '#F3EEE3');
-    s += card(416, 22, 358, 406, pared(416, 22, 358, 406) + detContacto(448, 52) + luz(722), '#F3EEE3');
+    var agua = d ? linea('M152 286 C112 300 96 310 92 344', '#2F6FD1', 14) + sisEn(62, 340, 0.44) : '';
+    var corr = d ? R(590, 164, 36, 40, '#2B3445', { rx: 9 }) + linea('M608 198 C608 250 520 250 505 342', '#2B3445', 10) + sisEn(474, 340, 0.44) : '';
+    s += card(26, 22, 358, 406, pared(26, 22, 358, 406) + detLlave(52, 38) + luz(332) + agua, '#F3EEE3');
+    s += card(416, 22, 358, 406, pared(416, 22, 358, 406) + detContacto(448, 52) + luz(722) + corr, '#F3EEE3');
     s += badge(1, 70, 66, 30) + badge(2, 460, 66, 30);
-    st.s13 = svg(s);
-  })();
+    return svgD(s, d, 311, 394, 1.0);
+  }
 
-  /* ---------------------------- s14 Adentro - 2 videos caminando ---------------------------- */
-  (function () {
+  /* ---------------------------- Adentro - 2 videos caminando ---------------------------- */
+  function toma14(d) {
     var s = '', k = 1.28, cx = 410, cy = 222;
     var b = roomBase(cx, cy, k, false);
-    s += cuarto(cx, cy, k, { luz: true });
+    s += cuarto(cx, cy, k, d ? { luz: true, hueco: false } : { luz: true });
+    if (d) s += equipoEnCuarto(cx, cy, k, false);
     var a = L.punto(b, 40, 118, 0), t = L.punto(b, 14, 118, 0);
     s += an('wt-pulse', L.huellaPasos({ x: a[0], y: a[1], escala: k, n: 10, paso: 16 }));
     s += an('wt-bob', tec(t[0], t[1], 1.0, { pose: 'caminando' }));
     s += badge(10, 100, 70, 38);
-    st.s14 = svg(s);
-  })();
+    return svgD(s, d, 606, 20, 1.0);
+  }
+
+  [['09', toma09], ['10', toma10], ['11', toma11], ['12', toma12], ['13', toma13], ['14', toma14]].forEach(function (t) {
+    st['s' + t[0]] = t[1](false);
+    st['d' + t[0]] = t[1](true);
+  });
 
   /* ---------------------------- s15 FASE 2 DESPUES ---------------------------- */
   st.s15 = svg(
@@ -2893,6 +2968,7 @@ window.ICE_ESCENAS = (function () {
   }
   function equipoEnCuarto(base, extra) {
     var r = 0.9, q = L.punto(base, 95 - 37 * r, 92 - 33 * r, 0);
+    if (base.espejo) q[0] = 2 * base.x - q[0];
     return equipo(q[0], q[1], base.escala * r, extra || {});
   }
   function huellas(x, y, s, n, paso) { return L.huellaPasos({ x: x, y: y, escala: s, n: n || 10, paso: paso || 24 }); }
@@ -3089,55 +3165,97 @@ window.ICE_ESCENAS = (function () {
     return svg(c.svg + sombra(t[0] + 10, t[1] - 5, 50, 10, 0.2) + tec(t[0] + 10, t[1] - 5, 1.3, 'grabando'));
   })();
 
-  /* s09 Afuera 2 fotos abiertas */
-  E.s09 = svg(
-    L.local_fachada({ x: 300, y: 150, escala: 1.25, puerta: 'cerrada' }) +
-    sombra(110, 430, 60, 10, 0.2) + tec(110, 430, 1.5, 'grabando') +
-    sombra(700, 430, 60, 10, 0.2) + tec(700, 430, 1.5, 'grabando', true) +
-    bad(1, 90, 90, 1.6) + bad(2, 710, 90, 1.6)
-  );
+  /* ---------- v6 · tomas de DESPUES: insignia y equipo sobre la banqueta ---------- */
+  function insignia(x, y, k) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')">' +
+      '<rect x="3" y="6" width="178" height="48" rx="24" fill="#0F2A47" opacity=".22"/>' +
+      '<rect width="178" height="48" rx="24" fill="#0B8F82" stroke="#fff" stroke-width="4"/>' +
+      '<text x="89" y="34" text-anchor="middle" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="800">DESPU&#201;S</text></g>';
+  }
+  /* punto del piso de local_fachada (respeta el espejo) */
+  function enFachada(base, wx, wy) {
+    var q = L.punto(base, wx, wy, 0);
+    if (base.espejo) q[0] = 2 * base.x - q[0];
+    return q;
+  }
+  /* fabricadora ya instalada */
+  /* al fondo del cuarto: deja libre el frente para el tecnico y las huellas */
+  function equipoAlFondo(base) {
+    var q = L.punto(base, 30, 14, 0);
+    if (base.espejo) q[0] = 2 * base.x - q[0];
+    return equipoIn(q[0], q[1], base.escala * 0.9, base.espejo);
+  }
+  function equipoIn(x, y, s, esp) { return equipo(x, y, s, { espejo: !!esp }); }
+  function iceFachada(base, wx, wy, k) {
+    var q = enFachada(base, wx, wy);
+    return equipoIn(q[0], q[1], base.escala * k, base.espejo);
+  }
+  function linea(d, col, w) {
+    return '<path d="' + d + '" fill="none" stroke="#0F2A47" stroke-width="' + (w + 4) + '" stroke-linecap="round" opacity=".35"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  }
 
-  /* s10 Afuera 2 fotos cerradas */
-  E.s10 = (function () {
-    function pant(k, px) { return '<rect width="100" height="200" fill="#C9D8E7"/>' + L.local_fachada({ x: px - 48.5 * k, y: 85 - 5 * k, escala: k, puerta: 'cerrada' }); }
-    return svg(
+  /* s09..s14 = tomas de ANTES; d09..d14 = las mismas composiciones con la fabricadora instalada */
+  function svgD(inner, despues, x, y, k) { return svg(inner + (despues ? insignia(x, y, k) : '')); }
+
+  /* Afuera 2 fotos abiertas */
+  function toma09(d) {
+    return svgD(
+      L.local_fachada({ x: 300, y: 150, escala: 1.25, puerta: 'cerrada' }) +
+      (d ? iceFachada({ x: 300, y: 150, escala: 1.25 }, 58, 86, 0.66) : '') +
+      sombra(110, 430, 60, 10, 0.2) + tec(110, 430, 1.5, 'grabando') +
+      sombra(700, 430, 60, 10, 0.2) + tec(700, 430, 1.5, 'grabando', true) +
+      bad(1, 90, 90, 1.6) + bad(2, 710, 90, 1.6), d, 311, 390);
+  }
+
+  /* Afuera 2 fotos cerradas */
+  function toma10(d) {
+    function pant(k, px) {
+      var base = { x: px - 48.5 * k, y: 85 - 5 * k, escala: k };
+      return '<rect width="100" height="200" fill="#C9D8E7"/>' + L.local_fachada({ x: base.x, y: base.y, escala: k, puerta: 'cerrada' }) +
+        (d ? iceFachada(base, 108, 74, 0.5) : '');
+    }
+    return svgD(
       L.celular({ x: 215, y: 240, alto: 395, rec: true, contenido: pant(0.85, 50) }) +
       L.celular({ x: 585, y: 240, alto: 395, rec: true, contenido: pant(1.05, 56) }) +
-      bad(1, 95, 65, 1.9) + bad(2, 465, 65, 1.9)
-    );
-  })();
+      bad(1, 95, 65, 1.9) + bad(2, 465, 65, 1.9), d, 311, 392);
+  }
 
-  /* s11 Afuera 2 videos caminando */
-  E.s11 = svg(
-    L.local_fachada({ x: 450, y: 120, escala: 1.1, puerta: 'cerrada' }) +
-    losa(20, 250, 1.35, [-30, -30], 420, 130) +
-    huellas(50, 268, 1.35, 10) +
-    sombra(185, 420, 80, 12, 0.2) +
-    '<g class="ic-bob">' + tec(185, 420, 1.75, 'caminando') + '</g>' +
-    bad(10, 90, 110, 2.0)
-  );
+  /* Afuera 2 videos caminando */
+  function toma11(d) {
+    var base = { x: 450, y: 120, escala: 1.1 };
+    return svgD(
+      L.local_fachada({ x: 450, y: 120, escala: 1.1, puerta: 'cerrada' }) +
+      (d ? iceFachada(base, 62, 90, 0.68) : '') +
+      losa(20, 250, 1.35, [-30, -30], 420, 130) +
+      huellas(50, 268, 1.35, 10) +
+      sombra(185, 420, 80, 12, 0.2) +
+      '<g class="ic-bob">' + tec(185, 420, 1.75, 'caminando') + '</g>' +
+      bad(10, 90, 110, 2.0), d, 604, 20);
+  }
 
-  /* s12 Adentro 2 fotos abiertas */
-  E.s12 = (function () {
-    var a = cuarto(210, 185, 1.0, { hueco: true });
-    var b = cuarto(590, 185, 1.0, { hueco: true, espejo: true });
-    var ta = L.punto(a.base, 195, 185, 0), tb = [2 * 590 - (ta[0] - 210 + 590) + 0, ta[1]];
-    tb = [590 - (ta[0] - 210), ta[1]];
-    return svg(a.svg + b.svg +
+  /* Adentro 2 fotos abiertas */
+  function toma12(d) {
+    var a = cuarto(210, 185, 1.0, { hueco: !d });
+    var b = cuarto(590, 185, 1.0, { hueco: !d, espejo: true });
+    b.base.espejo = true;
+    var ta = L.punto(a.base, 195, 185, 0), tb = [590 - (ta[0] - 210), ta[1]];
+    return svgD(a.svg + b.svg + (d ? equipoAlFondo(a.base) + equipoAlFondo(b.base) : '') +
       sombra(ta[0] + 8, ta[1] + 20, 40, 8, 0.2) + tec(ta[0] + 8, ta[1] + 20, 1.0, 'grabando') +
       sombra(tb[0] - 8, tb[1] + 20, 40, 8, 0.2) + tec(tb[0] - 8, tb[1] + 20, 1.0, 'grabando', true) +
-      bad(1, 70, 90, 1.7) + bad(2, 730, 90, 1.7));
-  })();
+      bad(1, 70, 90, 1.7) + bad(2, 730, 90, 1.7), d, 311, 14);
+  }
 
   /* s13 Adentro 2 fotos cerradas: llave de agua y contacto */
-  E.s13 = (function () {
+  function toma13(d) {
     function wall(x, y, w, h) {
       return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="22" fill="#E8E2D6"/>' +
         '<path d="M' + x + ' ' + (y + h - 62) + ' H' + (x + w) + ' V' + (y + h - 22) + ' a22 22 0 0 1 -22 22 H' + (x + 22) + ' a22 22 0 0 1 -22 -22 Z" fill="#D2C9B6"/>';
     }
     function glow(cx, cy) {
-      return '<defs><radialGradient id="icg' + cx + '"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="150" fill="url(#icg' + cx + ')"/>';
+      var gid = 'icg' + (d ? 'd' : '') + cx;
+      return '<defs><radialGradient id="' + gid + '"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="150" fill="url(#' + gid + ')"/>';
     }
     function enf(x, y, w, h) {
       var q = 24, a = x, b = y, c = x + w, d = y + h;
@@ -3160,18 +3278,26 @@ window.ICE_ESCENAS = (function () {
       '<circle cx="600" cy="300" r="8" fill="#2B2A26"/>' +
       '<polygon points="540,195 640,195 560,260" fill="#fff" opacity=".4"/>' +
       enf(460, 125, 280, 260) + bad(2, 463, 66, 1.5);
-    return svg(llave + contacto);
-  })();
+    var agua = d ? linea('M302 300 C302 328 318 318 318 336', '#2F6FD1', 14) + equipoIn(316, 318, 0.62) : '';
+    var corr = d ? '<rect x="560" y="214" width="80" height="56" rx="14" fill="#2B2A26"/>' +
+      linea('M600 268 C600 350 660 392 706 372', '#2B2A26', 10) + equipoIn(716, 318, 0.62) : '';
+    return svgD(llave + agua + contacto + corr, d, 311, 390, 1.0);
+  }
 
-  /* s14 Adentro 2 videos caminando */
-  E.s14 = (function () {
-    var c = cuarto(340, 140, 1.3, { hueco: true });
+  /* Adentro 2 videos caminando */
+  function toma14(d) {
+    var c = cuarto(340, 140, 1.3, { hueco: !d });
     var p0 = L.punto(c.base, 15, 150, 0), t = L.punto(c.base, 185, 150, 0);
-    return svg(c.svg +
+    return svgD(c.svg + (d ? equipoAlFondo(c.base) : '') +
       L.huellaPasos({ x: p0[0], y: p0[1], escala: 1.3, n: 10, paso: 16 }) +
       '<g class="ic-bob">' + sombra(t[0], t[1], 45, 9, 0.2) + tec(t[0] + 15, t[1] + 8, 1.25, 'caminando') + '</g>' +
-      bad(10, 80, 70, 1.8));
-  })();
+      bad(10, 80, 70, 1.8), d, 604, 20);
+  }
+
+  [['09', toma09], ['10', toma10], ['11', toma11], ['12', toma12], ['13', toma13], ['14', toma14]].forEach(function (t) {
+    E['s' + t[0]] = t[1](false);
+    E['d' + t[0]] = t[1](true);
+  });
 
   /* s15 FASE 2 DESPUES */
   E.s15 = (function () {
