@@ -2,7 +2,7 @@
    - Caché: index.html y manifest de red primero; assets (fuentes, logos, escenas, íconos) caché primero.
    - Avisos: con Background Sync / Periodic Sync revisa en IndexedDB si hay tomas sin subir y avisa cuando hay Wi-Fi.
    - Nunca toca peticiones a Google (Apps Script / Drive): pasan directas. */
-var VERSION = "6.3";
+var VERSION = "6.4";
 var CACHE = "guia-grabacion-v6-" + VERSION;
 var DB_NAME = "guia_tomas_v6";
 var PRECACHE = [
