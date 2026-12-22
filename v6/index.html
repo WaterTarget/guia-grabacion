@@ -851,11 +851,12 @@ body.video-mode #final{display:none}
       body:"<p>Revisa tus tomas en la pantalla «Gracias». Se suben solas a Drive cuando haya Wi-Fi y la guía esté abierta. Si cierras la página no se pierden: quedan guardadas en el celular y siguen subiendo al volver a abrirla. No borres los datos del navegador hasta ver <b>✔ Todo subido</b>; con eso a la vista, ya puedes borrar las tomas de la galería de tu celular.</p>"}
   };
   /* Testimonio: una toma de video por pregunta (escenas t1…t5) */
+  function preguntaBody(q){ return '<div class="pregunta-q">' + esc(q) + '</div><p class="indic">' + esc(INDIC_3_4) + '</p>'; }
   PREGUNTAS.forEach(function(q,i){
     var k = "t" + (i+1);
     COMUN[k] = {fase:"Fase 3 · Entrevista", grupo:"Fase 3 · Entrevista", pregunta:true, chips:["VIDEO · ENCUADRE 3/4"],
       titulo:"Pregunta " + (i+1) + " de 5",
-      body:'<div class="pregunta-q">' + esc(q) + '</div><p class="indic">' + esc(INDIC_3_4) + '</p>'};
+      body:preguntaBody(q)};
     TOMAS[k] = {tipo:"video", n:1, label:"Grabar respuesta"};
   });
 
@@ -896,14 +897,19 @@ body.video-mode #final{display:none}
         body:"<p>Tomas más cerca de los tanques y filtros, el equipo de ósmosis con sus manómetros, las tuberías y el tablero.</p>" + LUZ},
       funcionando: null,
       checklist: [
-        {txt:"ANTES Afuera: 4 fotos + 2 videos de 10 pasos.", tomas:["s09","s10","s11"]},
+        {txt:"ANTES Afuera: 2 fotos + 2 videos de 10 pasos (uno desde cada ángulo).", tomas:["s09","s11"]},
         {txt:"ANTES Adentro: 4 fotos + 2 videos.", tomas:["s12","s13","s14"]},
-        {txt:"DESPUÉS Afuera: 4 fotos + 2 videos, mismos ángulos.", tomas:["d09","d10","d11"]},
-        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (tanques, filtros, ósmosis, manómetros, tuberías, tablero).", tomas:["d12","d13","d14","s17"]},
+        {txt:"DESPUÉS Adentro: 4 + 2, mismos ángulos, con tomas de cerca (tanques, filtros, ósmosis, manómetros, tuberías, tablero).", tomas:["d12","d13","d14","s17"]},
         {txt:"1 video 360° lento.", tomas:["s20"]},
         {txt:"Testimonio: 5 respuestas en video (una por pregunta); revisa el audio.", tomas:TESTIMONIO}
       ],
-      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","d09","d10","d11","d12","d13","d14","s17","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
+      textos: {
+        s11: {titulo:"Afuera · 2 videos desde cada ángulo diferente caminando",
+          body:"<p>Un video desde cada ángulo (izquierda y derecha): 2 s quieto, 10 pasos lentos hacia adelante, 2 s quieto. Sin movimientos bruscos.</p>"},
+        t1: {body:preguntaBody("¿Cuál es tu nombre, en qué lugar estamos y cuál fue tu problema o necesidad antes de instalar este sistema?")},
+        t5: {body:preguntaBody("¿Qué le dirías a alguien que está pasando por una necesidad similar pero todavía tiene dudas?")}
+      },
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s11","s12","s13","s14","s15","s16","d12","d13","d14","s17","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
     },
     icesupply: {
       nombre: "Ice Supply",
@@ -920,14 +926,13 @@ body.video-mode #final{display:none}
       ],
       checklist: [
         {txt:"ANTES Afuera: 4 fotos + 2 videos de 10 pasos.", tomas:["s09","s10","s11"]},
-        {txt:"ANTES Adentro: 4 fotos + 2 videos.", tomas:["s12","s13","s14"]},
-        {txt:"DESPUÉS Afuera: 4 fotos + 2 videos, mismos ángulos.", tomas:["d09","d10","d11"]},
-        {txt:"DESPUÉS Adentro: 4 + 2, con tomas de cerca (panel de control, salida del hielo, depósito).", tomas:["d12","d13","d14","s17"]},
+        {txt:"ANTES Adentro: 2 fotos.", tomas:["s12"]},
+        {txt:"DESPUÉS Adentro: 4 fotos + 2 videos, con tomas de cerca (panel de control, salida del hielo, depósito).", tomas:["d12","d13","d14","s17"]},
         {txt:"Primera cosecha: 1 video a 2 m + 1 a 40–50 cm.", tomas:["s18","s19"]},
         {txt:"1 video 360° lento.", tomas:["s20"]},
         {txt:"Testimonio: 5 respuestas en video (una por pregunta); revisa el audio.", tomas:TESTIMONIO}
       ],
-      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s13","s14","s15","s16","d09","d10","d11","d12","d13","d14","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
+      keys: ["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","s15","s16","d12","d13","d14","s17","s18","s19","s20","s21","t1","t2","t3","t4","t5","s24","s25"]
     }
   };
 
@@ -1092,6 +1097,7 @@ body.video-mode #final{display:none}
           titulo:f.titulo, body:f.body, chips:f.chips};
       }
       else { s = {il:k, dur:DUR[k]}; for(var p in COMUN[k]){ s[p] = COMUN[k][p]; } }
+      if(m.textos && m.textos[k]){ for(var q in m.textos[k]){ s[q] = m.textos[k][q]; } }
       var td = (m.tomas && m.tomas[k]) || TOMAS[k];
       if(td){ s.toma = td; }
       list.push(s);
